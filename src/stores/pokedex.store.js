@@ -1,33 +1,27 @@
 // src/stores/pokedex.store.js
 import { defineStore } from 'pinia';
-
-// Use this to automatically persist state in localStorage
-// (Ensure pinia-plugin-persistedstate is installed and used in main.js)
+import { fetchPokemonList, fetchPokemonDetails } from '@/api/pokemon.api.js';
 
 export const usePokedexStore = defineStore('pokedex', {
-  // State: all Pokémon, caught Pokémon, loading/error flags
   state: () => ({
     allPokemon: [],
-    caughtPokemon: {}, // { id: { id, name, caughtAt } }
+    caughtPokemon: {}, // { name: { id, name, caughtAt, sprites, notes } }
     loading: false,
     error: null
   }),
 
-  // Getters for computed data
   getters: {
     caughtPokemonList: state => Object.values(state.caughtPokemon),
-    isCaught: state => id => !!state.caughtPokemon[id],
+    isCaught: state => name => !!state.caughtPokemon[name],
     caughtCount: state => Object.keys(state.caughtPokemon).length
   },
 
-  // Actions for data fetching, catching, uncathing
   actions: {
-    async fetchAllPokemon() {
+    async fetchAllPokemon(limit = 151, offset = 0) {
       this.loading = true;
       this.error = null;
       try {
-        const response = await import('../api/pokemon.api.js');
-        this.allPokemon = await response.fetchPokemonList();
+        this.allPokemon = await fetchPokemonList(limit, offset);
       } catch (err) {
         this.error = err.message || 'Failed to fetch Pokémon';
       } finally {
@@ -35,25 +29,40 @@ export const usePokedexStore = defineStore('pokedex', {
       }
     },
 
-    catchPokemon(pokemon) {
-      this.caughtPokemon[pokemon.name] = {
-        id: pokemon.id,
-        name: pokemon.name,
-        caughtAt: new Date().toISOString()
-      };
+    async catchPokemon(pokemon) {
+      try {
+        // Fetch detailed info at catch time to get sprite & full data
+        const details = await fetchPokemonDetails(pokemon.name);
+        this.caughtPokemon[pokemon.name] = {
+          id: details.id,
+          name: details.name,
+          caughtAt: new Date().toISOString(),
+          sprites: details.sprites,
+          notes: ''
+        };
+      } catch (error) {
+        console.error('Failed to fetch Pokémon details when catching:', error);
+        // Optionally fallback to basic data without sprites
+        this.caughtPokemon[pokemon.name] = {
+          id: pokemon.id || null,
+          name: pokemon.name,
+          caughtAt: new Date().toISOString(),
+          sprites: null,
+          notes: ''
+        };
+      }
     },
 
-    uncatchPokemon(idOrName) {
-      delete this.caughtPokemon[idOrName];
+    uncatchPokemon(name) {
+      delete this.caughtPokemon[name];
     },
 
-    updateNotes(idOrName, notes) {
-      if (this.caughtPokemon[idOrName]) {
-        this.caughtPokemon[idOrName].notes = notes;
+    updateNotes(name, notes) {
+      if (this.caughtPokemon[name]) {
+        this.caughtPokemon[name].notes = notes;
       }
     }
   },
 
-  // Enable persistence to localStorage (via plugin)
-  persist: true
+  persist: true // Enables persistence via pinia-plugin-persistedstate
 });
