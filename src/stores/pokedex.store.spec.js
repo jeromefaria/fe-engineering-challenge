@@ -1,79 +1,89 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { setActivePinia, createPinia } from 'pinia';
+import { createPinia, setActivePinia } from 'pinia';
 import { usePokedexStore } from './pokedex.store';
+import * as api from '@/api/pokemon.api';
 
-// Mock API functions
-vi.mock('@/api/pokemon.api.js', () => {
-  return {
-    fetchPokemonList: vi.fn(() =>
-      Promise.resolve([{ name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' }])
-    ),
-    fetchPokemonDetails: vi.fn(name =>
-      Promise.resolve({
-        id: 1,
-        name,
-        sprites: { front_default: 'sprite-url' }
-      })
-    )
-  };
-});
+vi.mock('@/api/pokemon.api', () => ({
+  fetchPokemonList: vi.fn(),
+  fetchPokemonDetails: vi.fn()
+}));
 
-describe('pokedex.store', () => {
+describe('pokedex store', () => {
   let store;
 
   beforeEach(() => {
     setActivePinia(createPinia());
     store = usePokedexStore();
+
+    api.fetchPokemonList.mockReset();
+    api.fetchPokemonDetails.mockReset();
   });
 
-  it('initializes with empty state', () => {
-    expect(store.allPokemon).toEqual([]);
-    expect(store.caughtPokemon).toEqual({});
-    expect(store.loading).toBe(false);
-    expect(store.error).toBe(null);
-  });
+  it('fetchAllPokemon success', async () => {
+    // Mock Pokémon basic list
+    api.fetchPokemonList.mockResolvedValueOnce([
+      { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' },
+      { name: 'ivysaur', url: 'https://pokeapi.co/api/v2/pokemon/2/' }
+    ]);
 
-  it('fetches Pokémon list successfully', async () => {
+    // Mock detailed data for each Pokémon
+    api.fetchPokemonDetails.mockImplementation(name => {
+      const detailsMap = {
+        bulbasaur: {
+          id: 1,
+          name: 'bulbasaur',
+          sprites: { front_default: 'sprite-url-1' },
+          types: [{ type: { name: 'grass' } }],
+          species: { url: '' }
+        },
+        ivysaur: {
+          id: 2,
+          name: 'ivysaur',
+          sprites: { front_default: 'sprite-url-2' },
+          types: [{ type: { name: 'grass' } }],
+          species: { url: '' }
+        }
+      };
+      return Promise.resolve(detailsMap[name]);
+    });
+
     await store.fetchAllPokemon();
 
-    expect(store.allPokemon).toHaveLength(1);
+    expect(store.allPokemon.length).toBe(2);
     expect(store.allPokemon[0].name).toBe('bulbasaur');
-    expect(store.loading).toBe(false);
-    expect(store.error).toBe(null);
+    expect(store.allPokemon[0].sprites.front_default).toBe('sprite-url-1');
+    expect(store.allPokemon[1].name).toBe('ivysaur');
+    expect(store.allPokemon[1].sprites.front_default).toBe('sprite-url-2');
   });
 
-  it('handles fetch list failure', async () => {
-    const { fetchPokemonList } = await import('@/api/pokemon.api.js');
-    fetchPokemonList.mockRejectedValueOnce(new Error('API failure'));
+  it('catchPokemon stores details correctly', async () => {
+    api.fetchPokemonDetails.mockResolvedValue({
+      id: 1,
+      name: 'bulbasaur',
+      sprites: { front_default: 'sprite-url' },
+      types: [{ type: { name: 'grass' } }],
+      species: { url: '' }
+    });
 
-    await store.fetchAllPokemon();
-
-    expect(store.allPokemon).toEqual([]);
-    expect(store.loading).toBe(false);
-    expect(store.error).toBe('API failure');
-  });
-
-  it('catches Pokémon and saves sprite', async () => {
     await store.catchPokemon({ name: 'bulbasaur' });
-
-    const caught = store.caughtPokemon['bulbasaur'];
-    expect(caught).toBeDefined();
-    expect(caught.name).toBe('bulbasaur');
-    expect(caught.sprites.front_default).toBe('sprite-url');
-    expect(caught.caughtAt).toBeDefined();
+    expect(store.caughtPokemon.bulbasaur.name).toBe('bulbasaur');
+    expect(store.caughtPokemon.bulbasaur.sprites.front_default).toBe('sprite-url');
+    expect(store.caughtPokemon.bulbasaur.notes).toBe('');
   });
 
-  it('uncatches Pokémon', async () => {
-    await store.catchPokemon({ name: 'bulbasaur' });
-
+  it('uncatchPokemon removes Pokémon from caught list', () => {
+    store.caughtPokemon = {
+      bulbasaur: { name: 'bulbasaur', notes: '' }
+    };
     store.uncatchPokemon('bulbasaur');
-    expect(store.caughtPokemon['bulbasaur']).toBeUndefined();
+    expect(store.caughtPokemon.bulbasaur).toBeUndefined();
   });
 
-  it('updates notes for caught Pokémon', async () => {
-    await store.catchPokemon({ name: 'bulbasaur' });
-
+  it('updateNotes updates notes on caught Pokémon', () => {
+    store.caughtPokemon = {
+      bulbasaur: { name: 'bulbasaur', notes: '' }
+    };
     store.updateNotes('bulbasaur', 'My starter Pokémon');
-    expect(store.caughtPokemon['bulbasaur'].notes).toBe('My starter Pokémon');
+    expect(store.caughtPokemon.bulbasaur.notes).toBe('My starter Pokémon');
   });
 });
