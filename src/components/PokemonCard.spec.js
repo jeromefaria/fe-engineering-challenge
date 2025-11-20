@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+
 import PokemonCard from './PokemonCard.vue';
 
 const example = {
@@ -8,6 +9,7 @@ const example = {
     front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png'
   }
 };
+
 const props = { pokemon: example, isCaught: false };
 
 describe('PokemonCard.vue', () => {
@@ -33,5 +35,17 @@ describe('PokemonCard.vue', () => {
 
     expect(wrapper.emitted()).toHaveProperty('toggle-catch');
     expect(wrapper.emitted()['toggle-catch'][0]).toEqual([example]);
+  });
+
+  it('renders details slot content when provided', () => {
+    const wrapper = mount(PokemonCard, {
+      props: { ...props },
+      slots: {
+        details: '<div class="details-slot">Details content</div>'
+      }
+    });
+
+    expect(wrapper.find('.details-slot').exists()).toBe(true);
+    expect(wrapper.find('.details-slot').text()).toBe('Details content');
   });
 });

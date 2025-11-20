@@ -60,8 +60,18 @@ describe('pokedex store', () => {
     api.fetchPokemonDetails.mockResolvedValue({
       id: 1,
       name: 'bulbasaur',
-      sprites: { front_default: 'sprite-url' },
+      sprites: { front_default: 'sprite-url' }, // Ensure this is defined and not null
       types: [{ type: { name: 'grass' } }],
+      height: 7,
+      weight: 69,
+      stats: [
+        { stat: { name: 'hp' }, base_stat: 45 },
+        { stat: { name: 'attack' }, base_stat: 49 },
+        { stat: { name: 'defense' }, base_stat: 49 },
+        { stat: { name: 'special-attack' }, base_stat: 65 },
+        { stat: { name: 'special-defense' }, base_stat: 65 },
+        { stat: { name: 'speed' }, base_stat: 45 }
+      ],
       species: { url: '' }
     });
 

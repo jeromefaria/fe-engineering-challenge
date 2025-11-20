@@ -6,17 +6,26 @@
       class="pokemon-image"
     />
     <h3 class="pokemon-name">{{ pokemon.name }}</h3>
+    <ul class="stat-list">
+      <li v-for="stat in pokemon.stats" :key="stat.stat.name">
+        <span class="stat-label">{{ stat.stat.name }}:</span>
+        <span class="stat-value">{{ stat.base_stat }}</span>
+      </li>
+    </ul>
     <button
       :class="['btn', isCaught ? 'btn-secondary' : 'btn-primary']"
       @click="$emit('toggle-catch', pokemon)"
     >
       {{ isCaught ? 'Release' : 'Catch' }}
     </button>
+    <!-- Render details slot if provided -->
+    <div class="details-slot">
+      <slot name="details" />
+    </div>
   </div>
 </template>
 
 <script setup>
-// import { computed } from 'vue'
 import placeholderImage from '@/assets/placeholder.png';
 
 // Props
@@ -73,5 +82,24 @@ const props = defineProps({
 
 .btn:hover {
   opacity: 0.85;
+}
+.details-slot {
+  margin-top: 0.5rem;
+  width: 100%;
+  /* Optional: display:none when no slot content, handled automatically if slot empty */
+}
+
+.stat-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  font-size: 0.95rem;
+}
+.stat-label {
+  font-weight: bold;
+  text-transform: capitalize;
+}
+.stat-value {
+  margin-left: 0.25em;
 }
 </style>

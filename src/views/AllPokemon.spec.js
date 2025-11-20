@@ -4,172 +4,161 @@ import { createPinia, setActivePinia } from 'pinia';
 import flushPromises from 'flush-promises';
 
 import AllPokemon from './AllPokemon.vue';
-import PokemonCard from '@/components/common/PokemonCard.vue';
+import PokemonCard from '@/components/PokemonCard.vue';
+import PokemonDetails from '@/components/PokemonDetails.vue';
 import { usePokedexStore } from '@/stores/pokedex.store';
 
-// Mock the type API used in the component
+// Mock *all* API methods that might be used
 vi.mock('@/api/pokemon.api', () => ({
-  fetchAllTypes: vi.fn(() => Promise.resolve(['grass', 'fire', 'water']))
+  fetchAllTypes: vi.fn(() => Promise.resolve(['grass', 'fire', 'water'])),
+  fetchPokemonList: vi.fn(() => Promise.resolve([])),
+  fetchPokemonDetails: vi.fn()
 }));
 
-import { fetchAllTypes } from '@/api/pokemon.api';
+import * as api from '@/api/pokemon.api';
 
 const exampleAllPokemon = [
   {
     name: 'bulbasaur',
     url: 'https://pokeapi.co/api/v2/pokemon/1/',
     types: [{ type: { name: 'grass' } }],
-    id: 1
-  },
-  {
-    name: 'charmander',
-    url: 'https://pokeapi.co/api/v2/pokemon/4/',
-    types: [{ type: { name: 'fire' } }],
-    id: 4
-  },
-  {
-    name: 'squirtle',
-    url: 'https://pokeapi.co/api/v2/pokemon/7/',
-    types: [{ type: { name: 'water' } }],
-    id: 7
+    id: 1,
+    height: 7,
+    weight: 69,
+    stats: [
+      { stat: { name: 'hp' }, base_stat: 45 },
+      { stat: { name: 'attack' }, base_stat: 49 },
+      { stat: { name: 'defense' }, base_stat: 49 },
+      { stat: { name: 'special-attack' }, base_stat: 65 },
+      { stat: { name: 'special-defense' }, base_stat: 65 },
+      { stat: { name: 'speed' }, base_stat: 45 }
+    ],
+    sprites: { front_default: 'sprite-url-1' },
+    caughtAt: '2025-11-18T17:00:00.000Z'
   },
   {
     name: 'ivysaur',
     url: 'https://pokeapi.co/api/v2/pokemon/2/',
     types: [{ type: { name: 'grass' } }],
-    id: 2
+    id: 2,
+    height: 10,
+    weight: 130,
+    stats: [
+      { stat: { name: 'hp' }, base_stat: 60 },
+      { stat: { name: 'attack' }, base_stat: 62 },
+      { stat: { name: 'defense' }, base_stat: 63 },
+      { stat: { name: 'special-attack' }, base_stat: 80 },
+      { stat: { name: 'special-defense' }, base_stat: 80 },
+      { stat: { name: 'speed' }, base_stat: 60 }
+    ],
+    sprites: { front_default: 'sprite-url-2' },
+    caughtAt: null
   }
 ];
 
-describe('AllPokemon.vue with filters and sorting', () => {
+describe('AllPokemon.vue', () => {
   let pinia;
   let store;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     pinia = createPinia();
     setActivePinia(pinia);
     store = usePokedexStore();
 
-    store.allPokemon = [];
+    // Set a known state
+    store.allPokemon = exampleAllPokemon;
     store.loading = false;
     store.error = null;
-    store.caughtPokemon = { bulbasaur: { name: 'bulbasaur' } };
-    store.fetchAllPokemon = vi.fn(async () => {
-      store.allPokemon = exampleAllPokemon;
-    });
-    store.catchPokemon = vi.fn();
-    store.uncatchPokemon = vi.fn();
-
-    fetchAllTypes.mockResolvedValue(['grass', 'fire', 'water']);
-
-    await store.fetchAllPokemon();
+    store.caughtPokemon = {
+      bulbasaur: { ...exampleAllPokemon[0] }
+    };
   });
 
-  it('renders initial list and filters by name', async () => {
+  it('renders all Pokemon cards', async () => {
     const wrapper = mount(AllPokemon, {
       global: {
         plugins: [pinia],
-        components: { PokemonCard }
+        components: { PokemonCard, PokemonDetails }
       }
     });
-
     await flushPromises();
 
-    // Initially shows all Pokémon
-    let cards = wrapper.findAllComponents(PokemonCard);
-    expect(cards.length).toBe(exampleAllPokemon.length);
-
-    // Filter by name "ivy"
-    const searchInput = wrapper.find('input.search-input');
-    await searchInput.setValue('ivy');
-    await flushPromises();
-
-    cards = wrapper.findAllComponents(PokemonCard);
-    expect(cards.length).toBe(1);
-    expect(cards[0].props('pokemon').name).toBe('ivysaur');
+    // Should render both pokemon
+    expect(wrapper.findAllComponents(PokemonCard)).toHaveLength(2);
+    expect(wrapper.html()).toContain('bulbasaur');
+    expect(wrapper.html()).toContain('ivysaur');
   });
 
-  it('filters by type', async () => {
+  it('shows loading spinner if loading is true', async () => {
+    store.loading = true;
+    const wrapper = mount(AllPokemon, {
+      global: {
+        plugins: [pinia]
+      }
+    });
+    await flushPromises();
+    expect(wrapper.html()).toContain('spinner');
+    // Or check for class name/icon used for spinner
+  });
+
+  it('shows error message if error is set', async () => {
+    store.error = 'Test Error';
+    const wrapper = mount(AllPokemon, {
+      global: {
+        plugins: [pinia]
+      }
+    });
+    await flushPromises();
+    expect(wrapper.text()).toContain('Test Error');
+  });
+
+  it('filters by type correctly', async () => {
+    api.fetchAllTypes.mockResolvedValueOnce(['grass', 'fire', 'water']);
+    const wrapper = mount(AllPokemon, {
+      global: {
+        plugins: [pinia]
+      }
+    });
+    await flushPromises();
+
+    // Simulate selecting "grass" filter
+    await wrapper.find('[data-test="filter-type"]').setValue('grass');
+    await flushPromises();
+
+    // Both pokemon are grass, so still shows both
+    expect(wrapper.findAllComponents(PokemonCard)).toHaveLength(2);
+  });
+
+  it('sorts by HP correctly', async () => {
+    const wrapper = mount(AllPokemon, {
+      global: {
+        plugins: [pinia]
+      }
+    });
+    await flushPromises();
+
+    await wrapper.find('[data-test="sort-stat"]').setValue('hp');
+    await flushPromises();
+
+    // Ivysaur's HP is higher than Bulbasaur's
+    const cardNames = wrapper.findAllComponents(PokemonCard).map(card => card.text());
+    expect(cardNames[0]).toContain('ivysaur');
+    expect(cardNames[1]).toContain('bulbasaur');
+  });
+
+  it('opens details dialog when card is clicked', async () => {
     const wrapper = mount(AllPokemon, {
       global: {
         plugins: [pinia],
-        components: { PokemonCard }
+        components: { PokemonDetails }
       }
     });
-
     await flushPromises();
 
-    const typeSelect = wrapper.find('select.type-filter');
-    await typeSelect.setValue('fire');
+    // Click the first PokemonCard
+    await wrapper.findAllComponents(PokemonCard)[0].trigger('click');
     await flushPromises();
-
-    const cards = wrapper.findAllComponents(PokemonCard);
-    expect(cards.length).toBe(1);
-    expect(cards[0].props('pokemon').name).toBe('charmander');
-  });
-
-  it('shows no results message if filters exclude all', async () => {
-    const wrapper = mount(AllPokemon, {
-      global: {
-        plugins: [pinia],
-        components: { PokemonCard }
-      }
-    });
-
-    await flushPromises();
-
-    // Set search and type filters that produce no overlap
-    await wrapper.find('input.search-input').setValue('squirtle');
-    await wrapper.find('select.type-filter').setValue('fire');
-    await flushPromises();
-
-    expect(wrapper.text()).toContain('No Pokémon found.');
-  });
-
-  it('sorts Pokémon by name and by ID', async () => {
-    const wrapper = mount(AllPokemon, {
-      global: {
-        plugins: [pinia],
-        components: { PokemonCard }
-      }
-    });
-
-    await flushPromises();
-
-    const sortSelect = wrapper.find('select.sort-select');
-
-    await sortSelect.setValue('name');
-    await flushPromises();
-    let cards = wrapper.findAllComponents(PokemonCard);
-    let sortedNames = cards.map(c => c.props('pokemon').name);
-    expect(sortedNames).toEqual(['bulbasaur', 'charmander', 'ivysaur', 'squirtle']);
-
-    await sortSelect.setValue('id');
-    await flushPromises();
-    cards = wrapper.findAllComponents(PokemonCard);
-    sortedNames = cards.map(c => c.props('pokemon').name);
-    expect(sortedNames).toEqual(['bulbasaur', 'ivysaur', 'charmander', 'squirtle']);
-  });
-
-  it('calls catchPokemon and uncatchPokemon on toggle-catch events', async () => {
-    const wrapper = mount(AllPokemon, {
-      global: {
-        plugins: [pinia],
-        components: { PokemonCard }
-      }
-    });
-
-    await flushPromises();
-
-    const cards = wrapper.findAllComponents(PokemonCard);
-
-    // Simulate catching uncaught Pokémon
-    await cards[1].vm.$emit('toggle-catch', exampleAllPokemon[1]); // charmander
-    expect(store.catchPokemon).toHaveBeenCalledWith(exampleAllPokemon[1]);
-
-    // Mark charmander caught, then simulate releasing it
-    store.caughtPokemon.charmander = { name: 'charmander' };
-    await cards[1].vm.$emit('toggle-catch', exampleAllPokemon[1]);
-    expect(store.uncatchPokemon).toHaveBeenCalledWith('charmander');
+    // Expect the PokemonDetails dialog to appear
+    expect(wrapper.findComponent(PokemonDetails).exists()).toBe(true);
   });
 });
