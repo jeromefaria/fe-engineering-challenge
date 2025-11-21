@@ -1,178 +1,96 @@
 <template>
   <section>
-    <div class="filters toolbar">
-      <input
-        v-model="searchTerm"
-        type="text"
-        placeholder="Search Pokémon by name..."
-        class="search-input"
+    <ToolBar v-model="searchTerm" searchPlaceholder="Filter by name…">
+      <select v-model="filterType" class="toolbar-select" data-test="filter-type">
+        <option value="">All types</option>
+        <option v-for="t in allTypes" :key="t" :value="t">{{ t }}</option>
+      </select>
+      <select v-model="sortKey" class="toolbar-select" data-test="sort-key">
+        <option value="name">Name</option>
+        <option value="height">Height</option>
+        <option value="weight">Weight</option>
+        <option value="caughtAt">Caught At</option>
+      </select>
+      <select v-model="sortOrder" class="toolbar-select" data-test="sort-order">
+        <option value="asc">Asc</option>
+        <option value="desc">Desc</option>
+      </select>
+    </ToolBar>
+
+    <div v-if="error" class="error-message">{{ error }}</div>
+    <div v-else-if="filteredAndSortedPokemon.length === 0" class="empty">No Pokémon found.</div>
+    <div v-else class="cards">
+      <PokemonCard
+        v-for="pokemon in filteredAndSortedPokemon"
+        :key="pokemon.id"
+        :pokemon="pokemon"
+        :isCaught="!!caughtPokemon[pokemon.name]"
+        @catch="store.catchPokemon"
+        @release="store.uncatchPokemon"
       />
-
-      <label>
-        Filter by type:
-        <select v-model="selectedType" class="type-filter" data-test="filter-type">
-          <option value="">All Types</option>
-          <option v-for="type in allTypes" :key="type" :value="type">
-            {{ type }}
-          </option>
-        </select>
-      </label>
-
-      <label>
-        Sort by stat:
-        <select v-model="sortKey" class="sort-select" data-test="sort-stat">
-          <option value="">(none)</option>
-          <option value="id">ID</option>
-          <option value="name">Name</option>
-          <option value="hp">hp</option>
-          <option value="attack">attack</option>
-          <option value="defense">defense</option>
-          <option value="special-attack">special-attack</option>
-          <option value="special-defense">special-defense</option>
-          <option value="speed">speed</option>
-          <option value="caughtAt">Caught Timestamp</option>
-        </select>
-      </label>
-    </div>
-
-    <div v-if="loading" class="loading spinner">Loading Pokémon...</div>
-    <div v-else>
-      <div v-if="error" class="error">{{ error }}</div>
-      <div v-if="!error && filteredPokemon.length === 0" class="empty">No Pokémon found.</div>
-      <div class="grid pokemon-list" v-if="filteredPokemon.length > 0">
-        <PokemonCard
-          v-for="pokemon in filteredPokemon"
-          :key="pokemon.name"
-          :pokemon="pokemon"
-          :isCaught="store.isCaught(pokemon.name)"
-          @toggle-catch="toggleCatch"
-          @click="openDetails(pokemon)"
-        >
-        </PokemonCard>
-      </div>
-      <PokemonDetails v-if="detailsOpen" :pokemon="selectedPokemon" @close="closeDetails" />
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { usePokedexStore } from '@/stores/pokedex.store';
+import { ref, computed } from 'vue';
+import ToolBar from '@/components/ToolBar.vue';
 import PokemonCard from '@/components/PokemonCard.vue';
-import PokemonDetails from '@/components/PokemonDetails.vue';
-import { fetchAllTypes } from '@/api/pokemon.api';
+import { usePokedexStore } from '@/stores/pokedex.store';
 
 const store = usePokedexStore();
-const loading = computed(() => store.loading);
-const error = computed(() => store.error);
-
+const error = ref('');
 const searchTerm = ref('');
-const selectedType = ref('');
-const sortKey = ref('');
-const allTypes = ref([]);
-const detailsOpen = ref(false);
-const selectedPokemon = ref(null);
+const filterType = ref('');
+const sortKey = ref('name');
+const sortOrder = ref('asc');
 
-onMounted(async () => {
-  if (!store.allPokemon.length) await store.fetchAllPokemon();
-  allTypes.value = await fetchAllTypes();
-});
+const allPokemon = computed(() => store.allPokemon || []);
+const caughtPokemon = computed(() => store.caughtPokemon || {});
 
-function getStat(pokemon, statName) {
-  const stat = pokemon.stats?.find(s => s.stat.name === statName);
-  return stat ? stat.base_stat : 0;
-}
+const allTypes = computed(() =>
+  Array.from(new Set(allPokemon.value.flatMap(p => p.types?.map(t => t.type.name) ?? [])))
+);
 
-const filteredPokemon = computed(() => {
-  let filtered = store.allPokemon;
+const filteredAndSortedPokemon = computed(() => {
+  let list = allPokemon.value;
 
-  if (searchTerm.value.trim()) {
-    const search = searchTerm.value.toLowerCase();
-    filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
+  if (searchTerm.value) {
+    const term = searchTerm.value.toLowerCase();
+    list = list.filter(p => p.name.toLowerCase().includes(term));
   }
-
-  if (selectedType.value) {
-    filtered = filtered.filter(
-      p => p.types && p.types.some(t => t.type.name === selectedType.value)
-    );
+  if (filterType.value) {
+    list = list.filter(p => p.types && p.types.some(t => t.type.name === filterType.value));
   }
-
-  // Sorting is consistent with spec/test logic
   if (sortKey.value === 'name') {
-    filtered = filtered.slice().sort((a, b) => a.name.localeCompare(b.name));
-  } else if (sortKey.value === 'id') {
-    filtered = filtered.slice().sort((a, b) => a.id - b.id);
-  } else if (
-    ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'].includes(
-      sortKey.value
-    )
-  ) {
-    filtered = filtered
+    list = list
       .slice()
-      .sort((a, b) => getStat(b, sortKey.value) - getStat(a, sortKey.value));
+      .sort((a, b) =>
+        sortOrder.value === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+      );
+  } else if (sortKey.value === 'height') {
+    list = list
+      .slice()
+      .sort((a, b) => (sortOrder.value === 'asc' ? a.height - b.height : b.height - a.height));
+  } else if (sortKey.value === 'weight') {
+    list = list
+      .slice()
+      .sort((a, b) => (sortOrder.value === 'asc' ? a.weight - b.weight : b.weight - a.weight));
   } else if (sortKey.value === 'caughtAt') {
-    filtered = filtered.slice().sort((a, b) => {
-      const aDate = a.caughtAt || '';
-      const bDate = b.caughtAt || '';
-      return bDate.localeCompare(aDate);
+    list = list.slice().sort((a, b) => {
+      const aDate = a.caughtAt ? new Date(a.caughtAt).getTime() : 0;
+      const bDate = b.caughtAt ? new Date(b.caughtAt).getTime() : 0;
+      return sortOrder.value === 'asc' ? aDate - bDate : bDate - aDate;
     });
   }
-
-  return filtered;
+  return list;
 });
 
-function toggleCatch(pokemon) {
-  if (store.isCaught(pokemon.name)) {
+function toggleCatchStatus(pokemon) {
+  if (caughtPokemon.value[pokemon.name]) {
     store.uncatchPokemon(pokemon.name);
   } else {
     store.catchPokemon(pokemon);
   }
 }
-
-function openDetails(pokemon) {
-  selectedPokemon.value = pokemon;
-  detailsOpen.value = true;
-}
-
-function closeDetails() {
-  detailsOpen.value = false;
-  selectedPokemon.value = null;
-}
 </script>
-
-<style scoped>
-.filters,
-.toolbar {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-}
-.search-input,
-.type-filter,
-.sort-select {
-  padding: 0.5rem;
-  font-size: 1rem;
-  min-width: 150px;
-}
-.loading,
-.error,
-.empty {
-  text-align: center;
-  margin: 2rem 0;
-  font-style: italic;
-}
-.grid,
-.pokemon-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1rem;
-}
-.spinner {
-  font-style: italic;
-}
-.error {
-  color: red;
-  font-weight: bold;
-}
-</style>

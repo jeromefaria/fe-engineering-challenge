@@ -1,105 +1,67 @@
 <template>
-  <div class="pokemon-card card">
+  <div class="pokemon-card" @tab-index="0" role="group">
     <img
       :src="pokemon.sprites?.front_default || placeholderImage"
       :alt="pokemon.name"
       class="pokemon-image"
     />
-    <h3 class="pokemon-name">{{ pokemon.name }}</h3>
-    <ul class="stat-list">
-      <li v-for="stat in pokemon.stats" :key="stat.stat.name">
-        <span class="stat-label">{{ stat.stat.name }}:</span>
-        <span class="stat-value">{{ stat.base_stat }}</span>
-      </li>
-    </ul>
-    <button
-      :class="['btn', isCaught ? 'btn-secondary' : 'btn-primary']"
-      @click="$emit('toggle-catch', pokemon)"
-    >
-      {{ isCaught ? 'Release' : 'Catch' }}
-    </button>
-    <!-- Render details slot if provided -->
-    <div class="details-slot">
-      <slot name="details" />
+    <div class="pokemon-name">{{ pokemon.name }}</div>
+
+    <div class="pokemon-details">
+      <div><span class="detail-label">Height:</span> {{ pokemon.height }}</div>
+      <div><span class="detail-label">Weight:</span> {{ pokemon.weight }}</div>
+      <div class="pokemon-types">
+        <span class="detail-label">Types: </span>
+        <span v-for="(typeObj, idx) in pokemon.types" :key="typeObj.type.name">
+          {{ typeObj.type.name }}<span v-if="idx !== pokemon.types.length - 1">, </span>
+        </span>
+      </div>
+      <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
+        <li v-for="stat in pokemon.stats" :key="stat.stat.name">
+          <span class="stat-label">{{ formatStatLabel(stat.stat.name) }}:</span>
+          <span class="stat-value">{{ stat.base_stat }}</span>
+        </li>
+      </ul>
     </div>
+    <button
+      v-if="!isCaught"
+      class="btn-primary"
+      type="button"
+      @click="$emit('catch', pokemon)"
+      data-test="catch-btn"
+    >
+      Catch
+    </button>
+    <button
+      v-else
+      class="btn-secondary"
+      type="button"
+      @click="$emit('release', pokemon)"
+      data-test="release-btn"
+    >
+      Release
+    </button>
   </div>
 </template>
 
 <script setup>
+import { defineProps } from 'vue';
 import placeholderImage from '@/assets/placeholder.png';
 
-// Props
 const props = defineProps({
-  pokemon: {
-    type: Object,
-    required: true
-  },
-  isCaught: {
-    type: Boolean,
-    required: true
-  }
+  pokemon: { type: Object, required: true },
+  isCaught: { type: Boolean, default: false }
 });
+
+function formatStatLabel(label) {
+  const statMap = {
+    hp: 'HP',
+    attack: 'Attack',
+    defense: 'Defense',
+    speed: 'Speed',
+    'special-attack': 'Special Attack',
+    'special-defense': 'Special Defense'
+  };
+  return statMap[label] || label.charAt(0).toUpperCase() + label.slice(1);
+}
 </script>
-
-<style scoped>
-.pokemon-card {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  padding: 1rem;
-  text-align: center;
-}
-
-.pokemon-image {
-  height: 96px;
-  margin-bottom: 0.5rem;
-  object-fit: contain;
-  width: 96px;
-}
-
-.pokemon-name {
-  margin-bottom: 0.5rem;
-  text-transform: capitalize;
-}
-
-.btn {
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  font-weight: bold;
-  padding: 0.5rem 1rem;
-}
-
-.btn-primary {
-  background-color: #dc0a2d;
-  color: white;
-}
-
-.btn-secondary {
-  background-color: #aaa;
-  color: white;
-}
-
-.btn:hover {
-  opacity: 0.85;
-}
-.details-slot {
-  margin-top: 0.5rem;
-  width: 100%;
-  /* Optional: display:none when no slot content, handled automatically if slot empty */
-}
-
-.stat-list {
-  list-style: none;
-  margin: 0.5rem 0;
-  padding: 0;
-  font-size: 0.95rem;
-}
-.stat-label {
-  font-weight: bold;
-  text-transform: capitalize;
-}
-.stat-value {
-  margin-left: 0.25em;
-}
-</style>

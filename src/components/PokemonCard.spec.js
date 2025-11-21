@@ -1,51 +1,54 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-
 import PokemonCard from './PokemonCard.vue';
+import placeholderImage from '@/assets/placeholder.png';
 
-const example = {
+const pokemon = {
+  id: 1,
   name: 'bulbasaur',
-  sprites: {
-    front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png'
-  }
+  height: 7,
+  weight: 69,
+  sprites: { front_default: 'https://example.com/sprite.png' },
+  types: [{ type: { name: 'grass' } }, { type: { name: 'poison' } }],
+  stats: [
+    { stat: { name: 'hp' }, base_stat: 45 },
+    { stat: { name: 'attack' }, base_stat: 49 },
+    { stat: { name: 'defense' }, base_stat: 49 },
+    { stat: { name: 'special-attack' }, base_stat: 65 },
+    { stat: { name: 'special-defense' }, base_stat: 65 },
+    { stat: { name: 'speed' }, base_stat: 45 }
+  ]
 };
 
-const props = { pokemon: example, isCaught: false };
-
 describe('PokemonCard.vue', () => {
-  it('renders Pokémon name and image', () => {
-    const wrapper = mount(PokemonCard, { props: { ...props } });
-
-    expect(wrapper.text()).toContain('bulbasaur');
-    expect(wrapper.find('img').attributes('src')).toBe(example.sprites.front_default);
-  });
-
-  it('shows correct button text based on caught status', async () => {
-    const caught = mount(PokemonCard, { props: { ...props, isCaught: true } });
-    const uncaught = mount(PokemonCard, { props: { ...props } });
-
-    expect(caught.text()).toContain('Release');
-    expect(uncaught.text()).toContain('Catch');
-  });
-
-  it('emits toggle-catch event on button click', async () => {
-    const wrapper = mount(PokemonCard, { props: { ...props } });
-
-    await wrapper.find('button').trigger('click');
-
-    expect(wrapper.emitted()).toHaveProperty('toggle-catch');
-    expect(wrapper.emitted()['toggle-catch'][0]).toEqual([example]);
-  });
-
-  it('renders details slot content when provided', () => {
+  it('renders all key details', async () => {
     const wrapper = mount(PokemonCard, {
-      props: { ...props },
-      slots: {
-        details: '<div class="details-slot">Details content</div>'
-      }
+      props: { pokemon, isCaught: false }
     });
+    expect(wrapper.text()).toContain('bulbasaur');
+    expect(wrapper.text()).toContain('Height: 7');
+    expect(wrapper.text()).toContain('Weight: 69');
+    expect(wrapper.text()).toContain('Types: grass, poison');
+    expect(wrapper.text()).toContain('HP:');
+    expect(wrapper.text()).toContain('Special Attack:');
+    expect(wrapper.findAll('.stat-list li').length).toBe(6);
+    expect(wrapper.find('.btn-primary').exists()).toBe(true);
+    expect(wrapper.find('.pokemon-image').attributes('src')).toBe(pokemon.sprites.front_default);
+  });
 
-    expect(wrapper.find('.details-slot').exists()).toBe(true);
-    expect(wrapper.find('.details-slot').text()).toBe('Details content');
+  it('shows the Release button when isCaught is true', () => {
+    const wrapper = mount(PokemonCard, {
+      props: { pokemon, isCaught: true }
+    });
+    expect(wrapper.find('.btn-secondary').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Release');
+  });
+
+  it('uses placeholder image when no sprite', () => {
+    const altPokemon = { ...pokemon, sprites: {} };
+    const wrapper = mount(PokemonCard, {
+      props: { pokemon: altPokemon, isCaught: false }
+    });
+    expect(wrapper.find('.pokemon-image').attributes('src')).toBe(placeholderImage);
   });
 });

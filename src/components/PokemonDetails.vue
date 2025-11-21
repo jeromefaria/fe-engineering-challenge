@@ -1,19 +1,18 @@
 <template>
-  <div class="pokemon-details">
-    <div>Height: {{ pokemon.height }}</div>
-    <div>Weight: {{ pokemon.weight }}</div>
-    <div>HP: {{ getStat('hp') }}</div>
-    <div>Attack: {{ getStat('attack') }}</div>
-    <div>Defense: {{ getStat('defense') }}</div>
-    <div>Special Attack: {{ getStat('special-attack') }}</div>
-    <div>Special Defense: {{ getStat('special-defense') }}</div>
-    <div>Speed: {{ getStat('speed') }}</div>
+  <div class="pokemon-details-list">
+    <div><span class="detail-label">Height:</span> {{ pokemon.height }}</div>
+    <div><span class="detail-label">Weight:</span> {{ pokemon.weight }}</div>
+    <div><span class="detail-label">HP:</span> {{ getStat('hp') }}</div>
+    <div><span class="detail-label">Attack:</span> {{ getStat('attack') }}</div>
+    <div><span class="detail-label">Defense:</span> {{ getStat('defense') }}</div>
+    <div><span class="detail-label">Sp. Atk:</span> {{ getStat('special-attack') }}</div>
+    <div><span class="detail-label">Sp. Def:</span> {{ getStat('special-defense') }}</div>
+    <div><span class="detail-label">Speed:</span> {{ getStat('speed') }}</div>
   </div>
 </template>
 
 <script setup>
 const props = defineProps({ pokemon: { type: Object, required: true } });
-
 function getStat(statName) {
   const stat = props.pokemon.stats?.find(s => s.stat.name === statName);
   return stat ? stat.base_stat : '-';
@@ -21,12 +20,18 @@ function getStat(statName) {
 </script>
 
 <style scoped>
-.pokemon-details {
-  font-size: 0.9rem;
+.pokemon-details-list {
+  font-size: 0.96rem;
   color: #444;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.2rem 1rem;
-  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0.6rem;
+}
+.detail-label {
+  font-weight: bold;
+  margin-right: 0.23em;
+  text-transform: capitalize;
+  color: #1676c1;
 }
 </style>

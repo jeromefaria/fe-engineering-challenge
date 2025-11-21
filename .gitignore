@@ -28,3 +28,6 @@ coverage
 dev-dist
 sw.js
 workbox-*.js
+
+# Scripts
+*.sh

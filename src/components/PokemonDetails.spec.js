@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import PokemonDetails from './PokemonDetails.vue';
 
-const bulbasaur = {
+const pokemon = {
   height: 7,
   weight: 69,
   stats: [
@@ -16,16 +16,17 @@ const bulbasaur = {
 };
 
 describe('PokemonDetails.vue', () => {
-  it('renders all stats correctly', () => {
-    const wrapper = mount(PokemonDetails, { props: { pokemon: bulbasaur } });
-
+  it('renders all stats, height, and weight', () => {
+    const wrapper = mount(PokemonDetails, {
+      props: { pokemon }
+    });
     expect(wrapper.text()).toContain('Height: 7');
     expect(wrapper.text()).toContain('Weight: 69');
     expect(wrapper.text()).toContain('HP: 45');
     expect(wrapper.text()).toContain('Attack: 49');
     expect(wrapper.text()).toContain('Defense: 49');
-    expect(wrapper.text()).toContain('Special Attack: 65');
-    expect(wrapper.text()).toContain('Special Defense: 65');
+    expect(wrapper.text()).toContain('Sp. Atk: 65');
+    expect(wrapper.text()).toContain('Sp. Def: 65');
     expect(wrapper.text()).toContain('Speed: 45');
   });
 });

@@ -8,8 +8,26 @@ vi.mock('@/api/pokemon.api', () => ({
   fetchPokemonDetails: vi.fn()
 }));
 
+function setupLocalStorageMock() {
+  let store = {};
+  return {
+    getItem: vi.fn(key => store[key] ?? null),
+    setItem: vi.fn((key, value) => {
+      store[key] = value;
+    }),
+    removeItem: vi.fn(key => {
+      delete store[key];
+    }),
+    clear: vi.fn(() => {
+      store = {};
+    }),
+    _store: store
+  };
+}
+
 describe('pokedex store', () => {
   let store;
+  let localStorageMock;
 
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -17,16 +35,17 @@ describe('pokedex store', () => {
 
     api.fetchPokemonList.mockReset();
     api.fetchPokemonDetails.mockReset();
+
+    localStorageMock = setupLocalStorageMock();
+    vi.stubGlobal('localStorage', localStorageMock);
+    localStorage.clear();
   });
 
-  it('fetchAllPokemon success', async () => {
-    // Mock Pokémon basic list
+  it('fetchAllPokemon success and persists allPokemon to localStorage', async () => {
     api.fetchPokemonList.mockResolvedValueOnce([
       { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' },
       { name: 'ivysaur', url: 'https://pokeapi.co/api/v2/pokemon/2/' }
     ]);
-
-    // Mock detailed data for each Pokémon
     api.fetchPokemonDetails.mockImplementation(name => {
       const detailsMap = {
         bulbasaur: {
@@ -34,33 +53,49 @@ describe('pokedex store', () => {
           name: 'bulbasaur',
           sprites: { front_default: 'sprite-url-1' },
           types: [{ type: { name: 'grass' } }],
-          species: { url: '' }
+          height: 7,
+          weight: 69,
+          stats: []
         },
         ivysaur: {
           id: 2,
           name: 'ivysaur',
           sprites: { front_default: 'sprite-url-2' },
           types: [{ type: { name: 'grass' } }],
-          species: { url: '' }
+          height: 10,
+          weight: 130,
+          stats: []
         }
       };
       return Promise.resolve(detailsMap[name]);
     });
 
     await store.fetchAllPokemon();
-
     expect(store.allPokemon.length).toBe(2);
     expect(store.allPokemon[0].name).toBe('bulbasaur');
-    expect(store.allPokemon[0].sprites.front_default).toBe('sprite-url-1');
-    expect(store.allPokemon[1].name).toBe('ivysaur');
-    expect(store.allPokemon[1].sprites.front_default).toBe('sprite-url-2');
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'mypokedex-all',
+      expect.stringContaining('bulbasaur')
+    );
+    expect(localStorage.getItem('mypokedex-all')).not.toBeNull();
   });
 
-  it('catchPokemon stores details correctly', async () => {
+  it('loads allPokemon from localStorage cache', async () => {
+    const cachedList = [
+      { id: 99, name: 'cachedpoke', sprites: {}, types: [], height: 1, weight: 1, stats: [] }
+    ];
+    localStorage.setItem('mypokedex-all', JSON.stringify(cachedList));
+
+    await store.fetchAllPokemon();
+    expect(store.allPokemon[0].name).toBe('cachedpoke');
+    expect(api.fetchPokemonList).not.toHaveBeenCalled();
+  });
+
+  it('catchPokemon saves to caughtPokemon and localStorage', async () => {
     api.fetchPokemonDetails.mockResolvedValue({
       id: 1,
       name: 'bulbasaur',
-      sprites: { front_default: 'sprite-url' }, // Ensure this is defined and not null
+      sprites: { front_default: 'sprite-url' },
       types: [{ type: { name: 'grass' } }],
       height: 7,
       weight: 69,
@@ -71,29 +106,31 @@ describe('pokedex store', () => {
         { stat: { name: 'special-attack' }, base_stat: 65 },
         { stat: { name: 'special-defense' }, base_stat: 65 },
         { stat: { name: 'speed' }, base_stat: 45 }
-      ],
-      species: { url: '' }
+      ]
     });
 
     await store.catchPokemon({ name: 'bulbasaur' });
     expect(store.caughtPokemon.bulbasaur.name).toBe('bulbasaur');
-    expect(store.caughtPokemon.bulbasaur.sprites.front_default).toBe('sprite-url');
-    expect(store.caughtPokemon.bulbasaur.notes).toBe('');
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'mypokedex-caught',
+      expect.stringContaining('bulbasaur')
+    );
   });
 
-  it('uncatchPokemon removes Pokémon from caught list', () => {
-    store.caughtPokemon = {
-      bulbasaur: { name: 'bulbasaur', notes: '' }
-    };
+  it('uncatchPokemon removes Pokémon from caught list and updates localStorage', () => {
+    store.caughtPokemon = { bulbasaur: { name: 'bulbasaur', notes: '' } };
     store.uncatchPokemon('bulbasaur');
     expect(store.caughtPokemon.bulbasaur).toBeUndefined();
+    expect(localStorage.setItem).toHaveBeenCalledWith('mypokedex-caught', JSON.stringify({}));
   });
 
-  it('updateNotes updates notes on caught Pokémon', () => {
-    store.caughtPokemon = {
-      bulbasaur: { name: 'bulbasaur', notes: '' }
-    };
+  it('updateNotes updates notes on caught Pokémon and localStorage', () => {
+    store.caughtPokemon = { bulbasaur: { name: 'bulbasaur', notes: '' } };
     store.updateNotes('bulbasaur', 'My starter Pokémon');
     expect(store.caughtPokemon.bulbasaur.notes).toBe('My starter Pokémon');
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'mypokedex-caught',
+      expect.stringContaining('My starter Pokémon')
+    );
   });
 });

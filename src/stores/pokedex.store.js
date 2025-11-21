@@ -1,10 +1,40 @@
 import { defineStore } from 'pinia';
 import { fetchPokemonList, fetchPokemonDetails } from '@/api/pokemon.api';
 
+const LS_KEY_CAUGHT = 'mypokedex-caught';
+const LS_KEY_ALL = 'mypokedex-all';
+
+function loadCaughtFromStorage() {
+  try {
+    const saved = localStorage.getItem(LS_KEY_CAUGHT);
+    return saved ? JSON.parse(saved) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCaughtToStorage(caughtObj) {
+  localStorage.setItem(LS_KEY_CAUGHT, JSON.stringify(caughtObj));
+}
+
+function loadAllFromStorage() {
+  try {
+    const saved = localStorage.getItem(LS_KEY_ALL);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAllToStorage(allList) {
+  localStorage.setItem(LS_KEY_ALL, JSON.stringify(allList));
+}
+
 export const usePokedexStore = defineStore('pokedex', {
   state: () => ({
-    allPokemon: [],
-    caughtPokemon: {},
+    // Initialise from localStorage if present
+    allPokemon: loadAllFromStorage(),
+    caughtPokemon: loadCaughtFromStorage(),
     loading: false,
     error: null
   }),
@@ -20,22 +50,31 @@ export const usePokedexStore = defineStore('pokedex', {
       this.loading = true;
       this.error = null;
       try {
-        const list = await fetchPokemonList();
-        const detailedList = await Promise.all(list.map(p => fetchPokemonDetails(p.name)));
-        this.allPokemon = detailedList.map(p => ({
-          id: p.id,
-          name: p.name,
-          sprites: p.sprites,
-          types: p.types,
-          height: p.height,
-          weight: p.weight,
-          stats: p.stats,
-          caughtAt: this.caughtPokemon[p.name]?.caughtAt || null,
-          notes: this.caughtPokemon[p.name]?.notes || ''
-        }));
+        // First try to load from local storage
+        const localAll = loadAllFromStorage();
+        if (localAll.length > 0) {
+          this.allPokemon = localAll;
+        } else {
+          // Fetch from API if local cache is empty
+          const list = await fetchPokemonList();
+          const detailedList = await Promise.all(list.map(p => fetchPokemonDetails(p.name)));
+          this.allPokemon = detailedList.map(p => ({
+            id: p.id,
+            name: p.name,
+            sprites: p.sprites,
+            types: p.types,
+            height: p.height,
+            weight: p.weight,
+            stats: p.stats,
+            caughtAt: this.caughtPokemon[p.name]?.caughtAt || null,
+            notes: this.caughtPokemon[p.name]?.notes || ''
+          }));
+          saveAllToStorage(this.allPokemon);
+        }
       } catch (e) {
         this.error = e.message || 'Unknown error';
         this.allPokemon = [];
+        saveAllToStorage([]);
       } finally {
         this.loading = false;
       }
@@ -68,16 +107,26 @@ export const usePokedexStore = defineStore('pokedex', {
           notes: ''
         };
       }
+      saveCaughtToStorage(this.caughtPokemon);
+      // Optionally update 'allPokemon' caughtAt/notes if needed
     },
 
     uncatchPokemon(name) {
       delete this.caughtPokemon[name];
+      saveCaughtToStorage(this.caughtPokemon);
     },
 
     updateNotes(name, notes) {
       if (this.caughtPokemon[name]) {
         this.caughtPokemon[name].notes = notes;
+        saveCaughtToStorage(this.caughtPokemon);
       }
+    },
+
+    // Optional: Manual sync to localStorage for edge cases
+    saveAllState() {
+      saveCaughtToStorage(this.caughtPokemon);
+      saveAllToStorage(this.allPokemon);
     }
   }
 });

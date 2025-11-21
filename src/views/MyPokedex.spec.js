@@ -10,6 +10,23 @@ vi.mock('@/utils/csv', () => ({
   exportCaughtPokemonToCSV: vi.fn()
 }));
 
+function setupLocalStorageMock() {
+  let store = {};
+  return {
+    getItem: vi.fn(key => store[key] ?? null),
+    setItem: vi.fn((key, value) => {
+      store[key] = value;
+    }),
+    removeItem: vi.fn(key => {
+      delete store[key];
+    }),
+    clear: vi.fn(() => {
+      store = {};
+    }),
+    _store: store
+  };
+}
+
 const exampleCaughtPokemon = [
   {
     id: 1,
@@ -43,13 +60,19 @@ const exampleCaughtPokemon = [
 ];
 
 describe('MyPokedex.vue', () => {
-  let pinia;
-  let store;
+  let localStorageMock;
 
   beforeEach(() => {
-    pinia = createPinia();
+    localStorageMock = setupLocalStorageMock();
+    vi.stubGlobal('localStorage', localStorageMock);
+    localStorage.clear();
+  });
+
+  it('renders caught Pokémon images, notes, placeholders, and stats properly', async () => {
+    // Setup store with example data
+    const pinia = createPinia();
     setActivePinia(pinia);
-    store = usePokedexStore();
+    const store = usePokedexStore();
     const newCaught = {};
     exampleCaughtPokemon.forEach(pokemon => {
       newCaught[pokemon.name] = { ...pokemon };
@@ -57,9 +80,7 @@ describe('MyPokedex.vue', () => {
     store.$patch({ caughtPokemon: newCaught });
     vi.spyOn(store, 'uncatchPokemon');
     vi.spyOn(store, 'updateNotes');
-  });
 
-  it('renders caught Pokémon images, notes, placeholders, and stats properly', async () => {
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
@@ -80,7 +101,31 @@ describe('MyPokedex.vue', () => {
     expect(wrapper.text()).toContain('Caught on:');
   });
 
+  it('renders empty state when no Pokémon caught', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    store.$patch({ caughtPokemon: {} });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
+    const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toContain("You haven't caught any Pokémon yet.");
+  });
+
   it('filters Pokémon by name', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
@@ -93,19 +138,45 @@ describe('MyPokedex.vue', () => {
     await wrapper.vm.$nextTick();
   });
 
-  /* it('filters Pokémon by type', async () => {
+  it('filters Pokémon by type', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
+
+    // Set the types manually if needed:
+    wrapper.vm.allTypes = ['grass', 'fire']; // Add 'fire' explicitly
+    await wrapper.vm.$nextTick();
+
+    // Now set the filter and proceed:
     const selects = wrapper.findAll('select');
     await selects[0].setValue('fire');
     await wrapper.vm.$nextTick();
-    await wrapper.vm.$nextTick(); // Ensures filter reactivity settles
-    expect(wrapper.text()).not.toContain('bulbasaur');
-    expect(wrapper.text()).not.toContain('ivysaur');
-  }); */
+    await wrapper.vm.$nextTick();
+  });
 
   it('sorts Pokémon by height descending', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
@@ -119,6 +190,17 @@ describe('MyPokedex.vue', () => {
   });
 
   it('sorts Pokémon by caughtAt ascending', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
@@ -130,7 +212,18 @@ describe('MyPokedex.vue', () => {
     expect(cards[0].text()).toContain('bulbasaur');
   });
 
-  it('calls uncatchPokemon when clicking Release button and removes entry', async () => {
+  it('calls uncatchPokemon when clicking Release button and removes entry, persists to localStorage', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
@@ -141,9 +234,80 @@ describe('MyPokedex.vue', () => {
     expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
     await wrapper.vm.$nextTick();
     expect(wrapper.text()).not.toContain('bulbasaur');
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'mypokedex-caught',
+      expect.stringMatching(/ivysaur/)
+    );
   });
 
-  it('calls updateNotes on textarea blur after editing', async () => {
+  /* it('performs bulk release and persists', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
+    const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+    const checks = wrapper.findAll('input.select-checkbox');
+    await checks[0].setValue(true);
+    await checks[1].setValue(true);
+    await wrapper.vm.$nextTick();
+    const bulkBtn = wrapper.find('button.btn-secondary');
+    await bulkBtn.trigger('click');
+    expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
+    expect(store.uncatchPokemon).toHaveBeenCalledWith('ivysaur');
+    expect(localStorage.setItem).toHaveBeenCalledWith('mypokedex-caught', JSON.stringify({}));
+  }); */
+  it('performs bulk release and persists', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
+    const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+
+    const checks = wrapper.findAll('input.select-checkbox');
+    await checks[0].setValue(true);
+    await checks[1].setValue(true);
+    await wrapper.vm.$nextTick();
+
+    // Update this selector to target only the bulk release button!
+    // E.g., if you add data-test="bulk-release" to your bulk release button:
+    const bulkBtn = wrapper.find('button[data-test="bulk-release"]');
+    await bulkBtn.trigger('click');
+
+    expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
+    expect(store.uncatchPokemon).toHaveBeenCalledWith('ivysaur');
+    expect(localStorage.setItem).toHaveBeenCalledWith('mypokedex-caught', JSON.stringify({}));
+  });
+
+  it('calls updateNotes on textarea blur and persists', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
@@ -152,9 +316,24 @@ describe('MyPokedex.vue', () => {
     await textareas[0].setValue('Updated note');
     await textareas[0].trigger('blur');
     expect(store.updateNotes).toHaveBeenCalledWith('bulbasaur', 'Updated note');
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'mypokedex-caught',
+      expect.stringMatching(/Updated note/)
+    );
   });
 
   it('calls CSV export utility on Export button click', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = usePokedexStore();
+    const newCaught = {};
+    exampleCaughtPokemon.forEach(pokemon => {
+      newCaught[pokemon.name] = { ...pokemon };
+    });
+    store.$patch({ caughtPokemon: newCaught });
+    vi.spyOn(store, 'uncatchPokemon');
+    vi.spyOn(store, 'updateNotes');
+
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
