@@ -32,22 +32,23 @@ const statsMap = computed(() => {
     'special-defense': '-',
     speed: '-'
   };
+
   if (props.pokemon.stats) {
-    props.pokemon.stats.forEach(stat => {
-      map[stat.stat.name] = stat.base_stat;
-    });
+    props.pokemon.stats.forEach(stat => (map[stat.stat.name] = stat.base_stat));
   }
+
   return map;
 });
 
-function formatDate(dateString) {
+const formatDate = dateString => {
   if (!dateString) return '';
+
   return new Date(dateString).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   });
-}
+};
 </script>
 
 <style scoped>

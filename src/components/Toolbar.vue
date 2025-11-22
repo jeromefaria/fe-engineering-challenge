@@ -77,18 +77,17 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue', 'view-change']);
-
 const searchInput = ref(props.modelValue || '');
+
 let debounceTimeout = null;
 
 // Handle input with optional debouncing
-function handleInput() {
+const handleInput = () => {
   const val = searchInput.value;
 
   // If debounce is 0, emit immediately (for tests or when debounce is disabled)
   if (props.debounceMs === 0) {
-    emit('update:modelValue', val);
-    return;
+    return emit('update:modelValue', val);
   }
 
   // Otherwise, debounce the emit
@@ -96,15 +95,11 @@ function handleInput() {
     clearTimeout(debounceTimeout);
   }
 
-  debounceTimeout = setTimeout(() => {
-    emit('update:modelValue', val);
-  }, props.debounceMs);
-}
+  debounceTimeout = setTimeout(() => emit('update:modelValue', val), props.debounceMs);
+};
 
 // Handle view mode change
-function handleViewChange(mode) {
-  emit('view-change', mode);
-}
+const handleViewChange = mode => emit('view-change', mode);
 
 // Watch for external changes to modelValue
 watch(

@@ -35,6 +35,7 @@ const examplePokemon = [
 
 describe('AllPokemon.vue', () => {
   let pinia, store;
+
   beforeEach(() => {
     pinia = createPinia();
     setActivePinia(pinia);
@@ -43,7 +44,8 @@ describe('AllPokemon.vue', () => {
 
   it('renders and filters by name', async () => {
     store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
-    const wrapper = mount(AllPokemon, {
+
+    const options = {
       global: {
         plugins: [pinia],
         stubs: {
@@ -63,49 +65,62 @@ describe('AllPokemon.vue', () => {
           }
         }
       }
-    });
+    };
+    const wrapper = mount(AllPokemon, options);
+    const input = wrapper.find('input.search-input');
+
     expect(wrapper.text()).toContain('bulbasaur');
     expect(wrapper.text()).toContain('ivysaur');
-    const input = wrapper.find('input.search-input');
+
     await input.setValue('bulba');
     await wrapper.vm.$nextTick();
+
     expect(wrapper.text()).toContain('bulbasaur');
     expect(wrapper.text()).not.toContain('ivysaur');
   });
 
   it('renders caughtAt field for each Pokémon', async () => {
     store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
-    const wrapper = mount(AllPokemon, {
-      global: { plugins: [pinia] }
-    });
+
+    const options = { global: { plugins: [pinia] } };
+    const wrapper = mount(AllPokemon, options);
+
     expect(wrapper.html()).toContain('Caught At');
     expect(wrapper.html()).toContain('2025');
   });
 
   it('sorts Pokémon by caughtAt ascending', async () => {
     store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
-    const wrapper = mount(AllPokemon, {
-      global: { plugins: [pinia] }
-    });
+
+    const options = { global: { plugins: [pinia] } };
+    const wrapper = mount(AllPokemon, options);
+
     // Set sortKey to caughtAt, asc order
     wrapper.vm.sortKey = 'caughtAt';
     wrapper.vm.sortOrder = 'asc';
+
     await wrapper.vm.$nextTick();
+
     const cards = wrapper.findAll('.pokemon-card');
+
     expect(cards[0].text()).toContain('bulbasaur'); // earliest caughtAt
     expect(cards[1].text()).toContain('ivysaur');
   });
 
   it('sorts Pokémon by caughtAt descending', async () => {
     store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
-    const wrapper = mount(AllPokemon, {
-      global: { plugins: [pinia] }
-    });
+
+    const options = { global: { plugins: [pinia] } };
+    const wrapper = mount(AllPokemon, options);
+
     // Set sortKey to caughtAt, desc order
     wrapper.vm.sortKey = 'caughtAt';
     wrapper.vm.sortOrder = 'desc';
+
     await wrapper.vm.$nextTick();
+
     const cards = wrapper.findAll('.pokemon-card');
+
     expect(cards[0].text()).toContain('ivysaur'); // latest caughtAt
     expect(cards[1].text()).toContain('bulbasaur');
   });
@@ -113,9 +128,9 @@ describe('AllPokemon.vue', () => {
   describe('View Mode Toggle', () => {
     it('defaults to grid view', () => {
       store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'grid' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
+
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
 
       expect(wrapper.find('.cards').exists()).toBe(true);
       expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
@@ -123,9 +138,9 @@ describe('AllPokemon.vue', () => {
 
     it('shows table view when viewMode is table', async () => {
       store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
+
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
 
       expect(wrapper.find('.cards').exists()).toBe(false);
       expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(true);
@@ -133,15 +148,16 @@ describe('AllPokemon.vue', () => {
 
     it('switches from grid to table view when view mode changes', async () => {
       store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'grid' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
+
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
 
       expect(wrapper.find('.cards').exists()).toBe(true);
       expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
 
       // Change view mode in store
       store.setViewMode('table');
+
       await wrapper.vm.$nextTick();
 
       expect(wrapper.find('.cards').exists()).toBe(false);
@@ -150,36 +166,35 @@ describe('AllPokemon.vue', () => {
 
     it('passes correct props to PokemonTable', () => {
       store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
 
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
       const table = wrapper.findComponent({ name: 'PokemonTable' });
+
       expect(table.exists()).toBe(true);
       expect(table.props('pokemonList')).toEqual(examplePokemon);
       expect(table.props('caughtPokemonMap')).toEqual({});
     });
 
     it('passes caughtPokemonMap to table with correct caught status', () => {
-      const caughtMap = {
-        bulbasaur: { name: 'bulbasaur', caughtAt: '2025-01-01T12:00:00Z' }
-      };
-      store.$patch({ allPokemon: examplePokemon, caughtPokemon: caughtMap, viewMode: 'table' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
+      const caughtMap = { bulbasaur: { name: 'bulbasaur', caughtAt: '2025-01-01T12:00:00Z' } };
 
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: caughtMap, viewMode: 'table' });
+
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
       const table = wrapper.findComponent({ name: 'PokemonTable' });
+
       expect(table.props('caughtPokemonMap')).toEqual(caughtMap);
     });
 
     it('handles catch event from table view', async () => {
       store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
 
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
       const table = wrapper.findComponent({ name: 'PokemonTable' });
+
       await table.vm.$emit('catch', examplePokemon[0]);
 
       // Verify the store method was called (through the event handler)
@@ -188,11 +203,11 @@ describe('AllPokemon.vue', () => {
 
     it('handles release event from table view', async () => {
       store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
-      const wrapper = mount(AllPokemon, {
-        global: { plugins: [pinia] }
-      });
 
+      const options = { global: { plugins: [pinia] } };
+      const wrapper = mount(AllPokemon, options);
       const table = wrapper.findComponent({ name: 'PokemonTable' });
+
       await table.vm.$emit('release', 'bulbasaur');
 
       expect(table.emitted('release')).toBeTruthy();

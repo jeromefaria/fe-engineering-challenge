@@ -117,29 +117,23 @@ const props = defineProps({
 const emit = defineEmits(['catch', 'release']);
 const { shareMessage, shareMessageClass, handleShare: shareAction } = useSharePokemon();
 const statLabels = STAT_LABELS;
-const shareTooltip = computed(() => {
-  return props.isCaught ? 'Share this caught Pokémon!' : 'Share this Pokémon';
-});
-function formatStatLabel(label) {
-  return label.charAt(0).toUpperCase() + label.slice(1);
-}
-function handleCatch() {
-  emit('catch', props.pokemon);
-}
-function handleRelease() {
-  emit('release', props.pokemon);
-}
-async function handleShare() {
-  await shareAction(props.pokemon, props.isCaught);
-}
-function formatDate(dateString) {
+const shareTooltip = computed(() =>
+  props.isCaught ? 'Share this caught Pokémon!' : 'Share this Pokémon'
+);
+const formatStatLabel = label => label.charAt(0).toUpperCase() + label.slice(1);
+const handleCatch = () => emit('catch', props.pokemon);
+const handleRelease = () => emit('release', props.pokemon);
+const handleShare = async () => await shareAction(props.pokemon, props.isCaught);
+
+const formatDate = dateString => {
   if (!dateString) return '';
+
   return new Date(dateString).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   });
-}
+};
 </script>
 
 <style scoped>

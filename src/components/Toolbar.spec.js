@@ -4,37 +4,40 @@ import ToolBar from './ToolBar.vue';
 
 describe('ToolBar.vue', () => {
   it('renders the search input with default placeholder', () => {
-    const wrapper = mount(ToolBar, {
-      props: { modelValue: '', debounceMs: 0 }
-    });
+    const options = { props: { modelValue: '', debounceMs: 0 } };
+    const wrapper = mount(ToolBar, options);
     const input = wrapper.find('[data-test="search-input"]');
+
     expect(input.exists()).toBe(true);
     expect(input.attributes('placeholder')).toBe('Search...');
   });
 
   it('renders the search input with custom placeholder', () => {
-    const wrapper = mount(ToolBar, {
+    const options = {
       props: { modelValue: '', searchPlaceholder: 'Filter by name…', debounceMs: 0 }
-    });
+    };
+    const wrapper = mount(ToolBar, options);
     const input = wrapper.find('[data-test="search-input"]');
+
     expect(input.attributes('placeholder')).toBe('Filter by name…');
   });
 
   it('emits update:modelValue when input changes', async () => {
-    const wrapper = mount(ToolBar, {
-      props: { modelValue: '', debounceMs: 0 }
-    });
+    const options = { props: { modelValue: '', debounceMs: 0 } };
+    const wrapper = mount(ToolBar, options);
     const input = wrapper.find('[data-test="search-input"]');
+
     await input.setValue('bulba');
+
     expect(wrapper.emitted()['update:modelValue'][0]).toEqual(['bulba']);
   });
 
   it('emits update:modelValue with debounce', async () => {
     vi.useFakeTimers();
-    const wrapper = mount(ToolBar, {
-      props: { modelValue: '', debounceMs: 300 }
-    });
+    const options = { props: { modelValue: '', debounceMs: 300 } };
+    const wrapper = mount(ToolBar, options);
     const input = wrapper.find('[data-test="search-input"]');
+
     await input.setValue('bulba');
 
     // Should not have emitted yet
@@ -50,50 +53,53 @@ describe('ToolBar.vue', () => {
   });
 
   it('v-model binding works when parent updates value', async () => {
-    const wrapper = mount(ToolBar, {
-      props: { modelValue: 'ivysaur', debounceMs: 0 }
-    });
+    const options = { props: { modelValue: 'ivysaur', debounceMs: 0 } };
+    const wrapper = mount(ToolBar, options);
     const input = wrapper.find('[data-test="search-input"]');
+
     expect(input.element.value).toBe('ivysaur');
+
     // Simulate parent update
     await wrapper.setProps({ modelValue: 'bulbasaur' });
+
     expect(input.element.value).toBe('bulbasaur');
   });
 
   it('renders slot content', () => {
-    const wrapper = mount(ToolBar, {
+    const options = {
       props: { modelValue: '', debounceMs: 0 },
-      slots: {
-        default: '<select class="toolbar-select"><option>Grass</option></select>'
-      }
-    });
+      slots: { default: '<select class="toolbar-select"><option>Grass</option></select>' }
+    };
+    const wrapper = mount(ToolBar, options);
+
     expect(wrapper.find('.toolbar-select').exists()).toBe(true);
     expect(wrapper.find('.toolbar-select').text()).toContain('Grass');
   });
 
   describe('View Toggle', () => {
     it('does not render view toggle by default', () => {
-      const wrapper = mount(ToolBar, {
-        props: { modelValue: '', debounceMs: 0 }
-      });
+      const options = { props: { modelValue: '', debounceMs: 0 } };
+      const wrapper = mount(ToolBar, options);
+
       expect(wrapper.find('.view-toggle').exists()).toBe(false);
       expect(wrapper.find('[data-test="view-grid-btn"]').exists()).toBe(false);
       expect(wrapper.find('[data-test="view-table-btn"]').exists()).toBe(false);
     });
 
     it('renders view toggle when showViewToggle is true', () => {
-      const wrapper = mount(ToolBar, {
-        props: { modelValue: '', debounceMs: 0, showViewToggle: true }
-      });
+      const options = { props: { modelValue: '', debounceMs: 0, showViewToggle: true } };
+      const wrapper = mount(ToolBar, options);
+
       expect(wrapper.find('.view-toggle').exists()).toBe(true);
       expect(wrapper.find('[data-test="view-grid-btn"]').exists()).toBe(true);
       expect(wrapper.find('[data-test="view-table-btn"]').exists()).toBe(true);
     });
 
     it('marks grid button as active when currentView is grid', () => {
-      const wrapper = mount(ToolBar, {
+      const options = {
         props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'grid' }
-      });
+      };
+      const wrapper = mount(ToolBar, options);
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
 
@@ -102,9 +108,10 @@ describe('ToolBar.vue', () => {
     });
 
     it('marks table button as active when currentView is table', () => {
-      const wrapper = mount(ToolBar, {
+      const options = {
         props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'table' }
-      });
+      };
+      const wrapper = mount(ToolBar, options);
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
 
@@ -113,10 +120,12 @@ describe('ToolBar.vue', () => {
     });
 
     it('emits view-change event when grid button is clicked', async () => {
-      const wrapper = mount(ToolBar, {
+      const options = {
         props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'table' }
-      });
+      };
+      const wrapper = mount(ToolBar, options);
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+
       await gridBtn.trigger('click');
 
       expect(wrapper.emitted('view-change')).toBeTruthy();
@@ -124,10 +133,12 @@ describe('ToolBar.vue', () => {
     });
 
     it('emits view-change event when table button is clicked', async () => {
-      const wrapper = mount(ToolBar, {
+      const options = {
         props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'grid' }
-      });
+      };
+      const wrapper = mount(ToolBar, options);
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+
       await tableBtn.trigger('click');
 
       expect(wrapper.emitted('view-change')).toBeTruthy();
@@ -135,9 +146,10 @@ describe('ToolBar.vue', () => {
     });
 
     it('has correct ARIA attributes for view toggle buttons', () => {
-      const wrapper = mount(ToolBar, {
+      const options = {
         props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'grid' }
-      });
+      };
+      const wrapper = mount(ToolBar, options);
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
 
@@ -148,9 +160,8 @@ describe('ToolBar.vue', () => {
     });
 
     it('view toggle has correct role attribute', () => {
-      const wrapper = mount(ToolBar, {
-        props: { modelValue: '', debounceMs: 0, showViewToggle: true }
-      });
+      const options = { props: { modelValue: '', debounceMs: 0, showViewToggle: true } };
+      const wrapper = mount(ToolBar, options);
       const viewToggle = wrapper.find('.view-toggle');
 
       expect(viewToggle.attributes('role')).toBe('group');
@@ -158,9 +169,8 @@ describe('ToolBar.vue', () => {
     });
 
     it('renders grid and table icons in buttons', () => {
-      const wrapper = mount(ToolBar, {
-        props: { modelValue: '', debounceMs: 0, showViewToggle: true }
-      });
+      const options = { props: { modelValue: '', debounceMs: 0, showViewToggle: true } };
+      const wrapper = mount(ToolBar, options);
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
 

@@ -202,59 +202,47 @@ const shareMessageClasses = reactive({});
 
 const allSelected = computed(() => {
   if (props.pokemonList.length === 0) return false;
+
   return props.pokemonList.every(p => props.selectedPokemonNames.includes(p.name));
 });
 
-function isPokemonCaught(pokemonName) {
+const isPokemonCaught = pokemonName => {
   // If caughtPokemonMap is provided, use it for per-pokemon status
   if (Object.keys(props.caughtPokemonMap).length > 0) {
     return !!props.caughtPokemonMap[pokemonName];
   }
+
   // Otherwise fall back to the single isCaught prop (for MyPokedex where all are caught)
   return props.isCaught;
-}
+};
 
-function getStat(pokemon, statName) {
+const getStat = (pokemon, statName) => {
   const stat = pokemon.stats?.find(s => s.stat.name === statName);
-  return stat ? stat.base_stat : '-';
-}
 
-function formatDate(dateString) {
+  return stat ? stat.base_stat : '-';
+};
+
+const formatDate = dateString => {
   if (!dateString) return '-';
+
   return new Date(dateString).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   });
-}
+};
 
-function isSelected(pokemonName) {
-  return props.selectedPokemonNames.includes(pokemonName);
-}
+const isSelected = pokemonName => props.selectedPokemonNames.includes(pokemonName);
+const toggleSelection = pokemonName => emit('toggle-selection', pokemonName);
+const toggleSelectAll = () => emit('toggle-select-all');
+const handleCatch = pokemon => emit('catch', pokemon);
+const handleRelease = pokemonName => emit('release', pokemonName);
+const handleNotesUpdate = (pokemonName, notes) => emit('update-notes', pokemonName, notes);
 
-function toggleSelection(pokemonName) {
-  emit('toggle-selection', pokemonName);
-}
-
-function toggleSelectAll() {
-  emit('toggle-select-all');
-}
-
-function handleCatch(pokemon) {
-  emit('catch', pokemon);
-}
-
-function handleRelease(pokemonName) {
-  emit('release', pokemonName);
-}
-
-function handleNotesUpdate(pokemonName, notes) {
-  emit('update-notes', pokemonName, notes);
-}
-
-async function handleShare(pokemon) {
+const handleShare = async pokemon => {
   try {
     const result = await sharePokemon(pokemon, props.isCaught);
+
     if (result.success) {
       const message =
         result.method === 'native'
@@ -267,28 +255,23 @@ async function handleShare(pokemon) {
   } catch (error) {
     showShareMessage(pokemon.name, SHARE_MESSAGES.ERROR_FAILED, 'error');
   }
-}
+};
 
-function showShareMessage(pokemonName, message, type) {
+const showShareMessage = (pokemonName, message, type) => {
   shareMessages[pokemonName] = message;
   shareMessageClasses[pokemonName] = type;
-  setTimeout(() => {
-    shareMessages[pokemonName] = '';
-  }, TIMINGS.SHARE_MESSAGE_DURATION);
-}
+
+  setTimeout(() => (shareMessages[pokemonName] = ''), TIMINGS.SHARE_MESSAGE_DURATION);
+};
 </script>
 
 <style scoped>
-/* Component-specific styles - global table styles in styles.css */
-
-/* Table-specific share button uses blue instead of green */
 .btn-share.btn-small {
   background: linear-gradient(135deg, var(--pokemon-blue) 0%, var(--pokemon-blue-light) 100%);
   padding: 0.375rem;
   min-width: 36px;
 }
 
-/* Table share messages are positioned absolutely */
 .share-message {
   position: absolute;
   top: 100%;

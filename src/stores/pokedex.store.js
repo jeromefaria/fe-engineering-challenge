@@ -5,44 +5,38 @@ const LS_KEY_CAUGHT = 'mypokedex-caught';
 const LS_KEY_ALL = 'mypokedex-all';
 const LS_KEY_VIEW_MODE = 'mypokedex-view-mode';
 
-function loadCaughtFromStorage() {
+const saveCaughtToStorage = caughtObj =>
+  localStorage.setItem(LS_KEY_CAUGHT, JSON.stringify(caughtObj));
+const saveAllToStorage = allList => localStorage.setItem(LS_KEY_ALL, JSON.stringify(allList));
+const saveViewModeToStorage = viewMode => localStorage.setItem(LS_KEY_VIEW_MODE, viewMode);
+const loadCaughtFromStorage = () => {
   try {
     const saved = localStorage.getItem(LS_KEY_CAUGHT);
     return saved ? JSON.parse(saved) : {};
   } catch {
     return {};
   }
-}
+};
 
-function saveCaughtToStorage(caughtObj) {
-  localStorage.setItem(LS_KEY_CAUGHT, JSON.stringify(caughtObj));
-}
-
-function loadAllFromStorage() {
+const loadAllFromStorage = () => {
   try {
     const saved = localStorage.getItem(LS_KEY_ALL);
+
     return saved ? JSON.parse(saved) : [];
   } catch {
     return [];
   }
-}
+};
 
-function saveAllToStorage(allList) {
-  localStorage.setItem(LS_KEY_ALL, JSON.stringify(allList));
-}
-
-function loadViewModeFromStorage() {
+const loadViewModeFromStorage = () => {
   try {
     const saved = localStorage.getItem(LS_KEY_VIEW_MODE);
+
     return saved || 'grid';
   } catch {
     return 'grid';
   }
-}
-
-function saveViewModeToStorage(viewMode) {
-  localStorage.setItem(LS_KEY_VIEW_MODE, viewMode);
-}
+};
 
 export const usePokedexStore = defineStore('pokedex', {
   state: () => ({
@@ -65,12 +59,14 @@ export const usePokedexStore = defineStore('pokedex', {
       try {
         // First try to load from local storage
         const localAll = loadAllFromStorage();
+
         if (localAll.length > 0) {
           this.allPokemon = localAll;
         } else {
           // Fetch from API if local cache is empty
           const list = await fetchPokemonList();
           const detailedList = await Promise.all(list.map(p => fetchPokemonDetails(p.name)));
+
           this.allPokemon = detailedList.map(p => ({
             id: p.id,
             name: p.name,
@@ -95,6 +91,7 @@ export const usePokedexStore = defineStore('pokedex', {
     async catchPokemon(pokemon) {
       try {
         const details = await fetchPokemonDetails(pokemon.name);
+
         this.caughtPokemon[pokemon.name] = {
           id: details.id,
           name: details.name,

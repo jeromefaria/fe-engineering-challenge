@@ -67,40 +67,48 @@ const allTypes = computed(() =>
   Array.from(new Set(allPokemon.value.flatMap(p => p.types?.map(t => t.type.name) ?? [])))
 );
 
-function handleViewChange(mode) {
-  store.setViewMode(mode);
-}
+const handleViewChange = mode => store.setViewMode(mode);
 
 const filteredAndSortedPokemon = computed(() => {
   let list = allPokemon.value;
-  if (searchTerm.value) {
-    const term = searchTerm.value.toLowerCase();
-    list = list.filter(p => p.name.toLowerCase().includes(term));
+
+  // Normalize and filter by search term if provided
+  const normalizedSearch = searchTerm.value?.trim().toLowerCase();
+  if (normalizedSearch) {
+    list = list.filter(
+      pokemon =>
+        typeof pokemon.name === 'string' && pokemon.name.toLowerCase().includes(normalizedSearch)
+    );
   }
+
+  // Filter by type if filterType is set
   if (filterType.value) {
-    list = list.filter(p => p.types && p.types.some(t => t.type.name === filterType.value));
+    list = list.filter(
+      pokemon =>
+        Array.isArray(pokemon.types) &&
+        pokemon.types.some(typeObj => typeObj?.type?.name === filterType.value)
+    );
   }
-  if (sortKey.value === 'name') {
-    list = list
-      .slice()
-      .sort((a, b) =>
-        sortOrder.value === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
-      );
-  } else if (sortKey.value === 'height') {
-    list = list
-      .slice()
-      .sort((a, b) => (sortOrder.value === 'asc' ? a.height - b.height : b.height - a.height));
-  } else if (sortKey.value === 'weight') {
-    list = list
-      .slice()
-      .sort((a, b) => (sortOrder.value === 'asc' ? a.weight - b.weight : b.weight - a.weight));
-  } else if (sortKey.value === 'caughtAt') {
-    list = list.slice().sort((a, b) => {
-      const aDate = a.caughtAt ? new Date(a.caughtAt).getTime() : 0;
-      const bDate = b.caughtAt ? new Date(b.caughtAt).getTime() : 0;
-      return sortOrder.value === 'asc' ? aDate - bDate : bDate - aDate;
-    });
+
+  // Sorting helper: maps sort keys to functions
+  const sortFunctions = {
+    name: (a, b) =>
+      sortOrder.value === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
+    height: (a, b) => (sortOrder.value === 'asc' ? a.height - b.height : b.height - a.height),
+    weight: (a, b) => (sortOrder.value === 'asc' ? a.weight - b.weight : b.weight - a.weight),
+    caughtAt: (a, b) => {
+      const aTime = a.caughtAt ? new Date(a.caughtAt).getTime() : 0;
+      const bTime = b.caughtAt ? new Date(b.caughtAt).getTime() : 0;
+      return sortOrder.value === 'asc' ? aTime - bTime : bTime - aTime;
+    }
+  };
+
+  // Sort list if valid sort key is present
+  if (sortFunctions[sortKey.value]) {
+    // Clone first to avoid mutating original array
+    list = list.slice().sort(sortFunctions[sortKey.value]);
   }
+
   return list;
 });
 </script>

@@ -12,6 +12,7 @@ export function exportCaughtPokemonToCSV(caughtPokemonList) {
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
+
   link.setAttribute('href', url);
   link.setAttribute('download', `my-pokedex-${Date.now()}.csv`);
   link.style.visibility = 'hidden';

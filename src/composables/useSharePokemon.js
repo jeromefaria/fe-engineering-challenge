@@ -24,7 +24,7 @@ import { SHARE_MESSAGES, TIMINGS } from '@/constants/pokemon';
  * const { shareMessage, shareMessageClass, handleShare } = useSharePokemon()
  * await handleShare(pikachu, true)
  */
-export function useSharePokemon() {
+export const useSharePokemon = () => {
   // 💬 Share feedback state
   const shareMessage = ref('');
   const shareMessageClass = ref('');
@@ -40,7 +40,7 @@ export function useSharePokemon() {
    * @example
    * await handleShare(bulbasaur, false)
    */
-  async function handleShare(pokemon, isCaught) {
+  const handleShare = async (pokemon, isCaught) => {
     try {
       const result = await sharePokemon(pokemon, isCaught);
 
@@ -59,7 +59,7 @@ export function useSharePokemon() {
       // 🚨 Unexpected error
       showShareMessage(SHARE_MESSAGES.ERROR_FAILED, 'error');
     }
-  }
+  };
 
   /**
    * 💬 Display share feedback message
@@ -69,7 +69,7 @@ export function useSharePokemon() {
    * @param {string} type - Message type ('success' or 'error')
    * @private
    */
-  function showShareMessage(message, type) {
+  const showShareMessage = (message, type) => {
     shareMessage.value = message;
     shareMessageClass.value = type;
 
@@ -77,11 +77,11 @@ export function useSharePokemon() {
     setTimeout(() => {
       shareMessage.value = '';
     }, TIMINGS.SHARE_MESSAGE_DURATION);
-  }
+  };
 
   return {
     shareMessage,
     shareMessageClass,
     handleShare
   };
-}
+};

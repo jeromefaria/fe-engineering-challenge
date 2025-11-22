@@ -18,12 +18,13 @@ describe('pokemon.api', () => {
         ]
       }
     };
+
     axios.get.mockResolvedValueOnce(mockList);
 
     const result = await fetchPokemonList(49);
-    expect(axios.get).toHaveBeenCalledWith(expect.stringContaining('/pokemon'), {
-      params: { limit: 49, offset: 0 }
-    });
+    const params = { params: { limit: 49, offset: 0 } };
+
+    expect(axios.get).toHaveBeenCalledWith(expect.stringContaining('/pokemon'), params);
     expect(result).toEqual(mockList.data.results);
   });
 
@@ -34,9 +35,11 @@ describe('pokemon.api', () => {
       sprites: { front_default: 'sprite-url' },
       types: [{ type: { name: 'grass' } }]
     };
+
     axios.get.mockResolvedValueOnce(mockDetails);
 
     const details = await fetchPokemonDetails('bulbasaur');
+
     expect(axios.get).toHaveBeenCalledWith(expect.stringContaining('/pokemon/bulbasaur'));
     expect(details).toEqual(mockDetails.data);
   });
@@ -52,9 +55,11 @@ describe('pokemon.api', () => {
         ]
       }
     };
+
     axios.get.mockResolvedValueOnce(mockTypes);
 
     const types = await fetchAllTypes();
+
     expect(axios.get).toHaveBeenCalledWith(expect.stringContaining('/type'));
     expect(types).toEqual(['grass', 'fire']);
   });

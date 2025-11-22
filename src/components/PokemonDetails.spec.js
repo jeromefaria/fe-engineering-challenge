@@ -17,9 +17,9 @@ const pokemon = {
 
 describe('PokemonDetails.vue', () => {
   it('renders all stats, height, and weight', () => {
-    const wrapper = mount(PokemonDetails, {
-      props: { pokemon }
-    });
+    const options = { props: { pokemon } };
+    const wrapper = mount(PokemonDetails, options);
+
     expect(wrapper.text()).toContain('Height: 7');
     expect(wrapper.text()).toContain('Weight: 69');
     expect(wrapper.text()).toContain('HP: 45');

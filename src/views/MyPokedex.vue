@@ -185,55 +185,57 @@ onMounted(async () => {
   allTypes.value = await fetchAllTypes();
 });
 
-function handleViewChange(mode) {
-  store.setViewMode(mode);
-}
-function toggleSelection(pokemonName) {
+const handleViewChange = mode => store.setViewMode(mode);
+
+const toggleSelection = pokemonName => {
   const index = selectedPokemonNames.value.indexOf(pokemonName);
+
   if (index > -1) {
     selectedPokemonNames.value.splice(index, 1);
   } else {
     selectedPokemonNames.value.push(pokemonName);
   }
-}
-function toggleSelectAll() {
+};
+
+const toggleSelectAll = () => {
   if (selectedPokemonNames.value.length === filteredAndSortedPokemon.value.length) {
     selectedPokemonNames.value = [];
   } else {
     selectedPokemonNames.value = filteredAndSortedPokemon.value.map(p => p.name);
   }
-}
-function onImageLoad(name) {
-  loadingImages[name] = false;
-}
-function onImageError(name) {
-  loadingImages[name] = false;
-}
-function updateNotes(name, newNotes) {
+};
+
+const onImageLoad = name => (loadingImages[name] = false);
+const onImageError = name => (loadingImages[name] = false);
+
+const updateNotes = (name, newNotes) => {
   notes[name] = newNotes;
   store.updateNotes(name, newNotes);
-}
-function releasePokemon(name) {
-  store.uncatchPokemon(name);
-}
-function exportCSV() {
-  exportCaughtPokemonToCSV(store.caughtPokemonList);
-}
-function bulkRelease() {
+};
+
+const releasePokemon = name => store.uncatchPokemon(name);
+
+const exportCSV = () => exportCaughtPokemonToCSV(store.caughtPokemonList);
+
+const bulkRelease = () => {
   selectedPokemonNames.value.forEach(name => store.uncatchPokemon(name));
   selectedPokemonNames.value = [];
-}
-function formatDate(dateString) {
+};
+
+const formatDate = dateString => {
   if (!dateString) return '';
+
   return new Date(dateString).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   });
-}
-async function handleShare(pokemon) {
+};
+
+const handleShare = async pokemon => {
   try {
     const result = await sharePokemon(pokemon, true);
+
     if (result.success) {
       const message =
         result.method === 'native'
@@ -246,66 +248,95 @@ async function handleShare(pokemon) {
   } catch (error) {
     showShareMessage(pokemon.name, SHARE_MESSAGES.ERROR_FAILED, 'error');
   }
-}
-function showShareMessage(pokemonName, message, type) {
+};
+
+const showShareMessage = (pokemonName, message, type) => {
   shareMessages[pokemonName] = message;
   shareMessageClasses[pokemonName] = type;
   setTimeout(() => {
     shareMessages[pokemonName] = '';
   }, TIMINGS.SHARE_MESSAGE_DURATION);
-}
-function statLabel(statName) {
-  return STAT_LABELS[statName] || statName.charAt(0).toUpperCase() + statName.slice(1);
-}
-async function fetchAllTypes() {
+};
+
+const statLabel = statName =>
+  STAT_LABELS[statName] || statName.charAt(0).toUpperCase() + statName.slice(1);
+
+const fetchAllTypes = async () => {
   try {
     const response = await fetch('https://pokeapi.co/api/v2/type');
     const data = await response.json();
+
     return data.results.map(t => t.name);
   } catch (error) {
     console.error('Failed to fetch types:', error);
+
     return [];
   }
-}
+};
 
 const filteredAndSortedPokemon = computed(() => {
   let list = store.caughtPokemonList || [];
+
   // Filter by name
   if (filterTerm.value) {
     const term = filterTerm.value.toLowerCase();
-    list = list.filter(p => p.name.toLowerCase().includes(term));
+    list = list.filter(
+      pokemon => typeof pokemon.name === 'string' && pokemon.name.toLowerCase().includes(term)
+    );
   }
+
   // Filter by type
   if (filterType.value) {
-    list = list.filter(p => {
-      return p.types?.some(t => t.type.name === filterType.value);
-    });
+    list = list.filter(
+      pokemon =>
+        Array.isArray(pokemon.types) && pokemon.types.some(t => t?.type?.name === filterType.value)
+    );
   }
-  // Sort by selected key and order
-  if (sortKey.value === 'name') {
-    list = list.slice().sort((a, b) => {
-      const aName = a.name || '';
-      const bName = b.name || '';
-      return sortOrder.value === 'asc' ? aName.localeCompare(bName) : bName.localeCompare(aName);
-    });
-  } else if (sortKey.value === 'height') {
-    list = list.slice().sort((a, b) => {
-      return sortOrder.value === 'asc' ? a.height - b.height : b.height - a.height;
-    });
-  } else if (sortKey.value === 'type') {
-    list = list.slice().sort((a, b) => {
-      const aType = a.types?.[0]?.type?.name ?? '';
-      const bType = b.types?.[0]?.type?.name ?? '';
-      return sortOrder.value === 'asc' ? aType.localeCompare(bType) : bType.localeCompare(aType);
-    });
-  } else if (sortKey.value === 'caughtAt') {
-    list = list.slice().sort((a, b) => {
-      const aTime = a.caughtAt || '';
-      const bTime = b.caughtAt || '';
-      return sortOrder.value === 'asc' ? aTime.localeCompare(bTime) : bTime.localeCompare(aTime);
-    });
+
+  // Sort by selected key and order using switch
+  const sortedList = list.slice();
+
+  switch (sortKey.value) {
+    case 'name': {
+      sortedList.sort((a, b) => {
+        const aName = a.name || '';
+        const bName = b.name || '';
+
+        return sortOrder.value === 'asc' ? aName.localeCompare(bName) : bName.localeCompare(aName);
+      });
+
+      break;
+    }
+    case 'height': {
+      sortedList.sort((a, b) =>
+        sortOrder.value === 'asc' ? a.height - b.height : b.height - a.height
+      );
+
+      break;
+    }
+    case 'type': {
+      sortedList.sort((a, b) => {
+        const aType = a.types?.[0]?.type?.name ?? '';
+        const bType = b.types?.[0]?.type?.name ?? '';
+
+        return sortOrder.value === 'asc' ? aType.localeCompare(bType) : bType.localeCompare(aType);
+      });
+
+      break;
+    }
+    case 'caughtAt': {
+      sortedList.sort((a, b) => {
+        const aTime = a.caughtAt || '';
+        const bTime = b.caughtAt || '';
+
+        return sortOrder.value === 'asc' ? aTime.localeCompare(bTime) : bTime.localeCompare(aTime);
+      });
+
+      break;
+    }
   }
-  return list;
+
+  return sortedList;
 });
 </script>
 
