@@ -3,6 +3,7 @@ import { fetchPokemonList, fetchPokemonDetails } from '@/api/pokemon.api';
 
 const LS_KEY_CAUGHT = 'mypokedex-caught';
 const LS_KEY_ALL = 'mypokedex-all';
+const LS_KEY_VIEW_MODE = 'mypokedex-view-mode';
 
 function loadCaughtFromStorage() {
   try {
@@ -30,11 +31,25 @@ function saveAllToStorage(allList) {
   localStorage.setItem(LS_KEY_ALL, JSON.stringify(allList));
 }
 
+function loadViewModeFromStorage() {
+  try {
+    const saved = localStorage.getItem(LS_KEY_VIEW_MODE);
+    return saved || 'grid';
+  } catch {
+    return 'grid';
+  }
+}
+
+function saveViewModeToStorage(viewMode) {
+  localStorage.setItem(LS_KEY_VIEW_MODE, viewMode);
+}
+
 export const usePokedexStore = defineStore('pokedex', {
   state: () => ({
     // Initialise from localStorage if present
     allPokemon: loadAllFromStorage(),
     caughtPokemon: loadCaughtFromStorage(),
+    viewMode: loadViewModeFromStorage(),
     loading: false,
     error: null
   }),
@@ -116,6 +131,10 @@ export const usePokedexStore = defineStore('pokedex', {
         this.caughtPokemon[name].notes = notes;
         saveCaughtToStorage(this.caughtPokemon);
       }
+    },
+    setViewMode(mode) {
+      this.viewMode = mode;
+      saveViewModeToStorage(mode);
     },
     // Optional: Manual sync to localStorage for edge cases
     saveAllState() {

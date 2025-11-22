@@ -144,8 +144,9 @@ function formatDate(dateString) {
 
 <style scoped>
 .caught-at-card {
-  margin-top: 0.4rem;
-  font-size: 0.93em;
-  color: #543;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
 }
 </style>

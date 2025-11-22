@@ -94,7 +94,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor': ['vue', 'pinia'],
-          'pokemon-api': ['./src/api/pokemon.js']
+          'pokemon-api': ['./src/api/pokemon.api.js']
         }
       }
     },

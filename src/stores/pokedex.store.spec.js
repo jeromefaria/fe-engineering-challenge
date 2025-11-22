@@ -133,4 +133,42 @@ describe('pokedex store', () => {
       expect.stringContaining('My starter Pokémon')
     );
   });
+
+  describe('View Mode', () => {
+    it('initializes with grid as default view mode', () => {
+      expect(store.viewMode).toBe('grid');
+    });
+
+    it('setViewMode updates view mode to table', () => {
+      store.setViewMode('table');
+      expect(store.viewMode).toBe('table');
+    });
+
+    it('setViewMode updates view mode to grid', () => {
+      store.setViewMode('table');
+      store.setViewMode('grid');
+      expect(store.viewMode).toBe('grid');
+    });
+
+    it('setViewMode persists to localStorage', () => {
+      store.setViewMode('table');
+      expect(localStorage.setItem).toHaveBeenCalledWith('mypokedex-view-mode', 'table');
+    });
+
+    it('loads view mode from localStorage on init', () => {
+      localStorage.setItem('mypokedex-view-mode', 'table');
+      const newPinia = createPinia();
+      setActivePinia(newPinia);
+      const newStore = usePokedexStore();
+      expect(newStore.viewMode).toBe('table');
+    });
+
+    it('defaults to grid when localStorage has no view mode', () => {
+      localStorage.clear();
+      const newPinia = createPinia();
+      setActivePinia(newPinia);
+      const newStore = usePokedexStore();
+      expect(newStore.viewMode).toBe('grid');
+    });
+  });
 });

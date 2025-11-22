@@ -52,22 +52,25 @@ function formatDate(dateString) {
 
 <style scoped>
 .pokemon-details-list {
-  font-size: 0.96rem;
-  color: #444;
+  font-size: 0.9375rem;
+  color: var(--color-text);
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  margin-top: 0.6rem;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  line-height: 1.8;
 }
 .detail-label {
-  font-weight: bold;
-  margin-right: 0.23em;
+  font-weight: 700;
+  margin-right: 0.375rem;
   text-transform: capitalize;
-  color: #1676c1;
+  color: var(--color-label-primary);
+  font-size: 0.875rem;
 }
 .caught-at-detail {
-  margin-top: 0.4rem;
-  font-size: 0.93em;
-  color: #543;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
 }
 </style>

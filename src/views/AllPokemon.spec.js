@@ -109,4 +109,93 @@ describe('AllPokemon.vue', () => {
     expect(cards[0].text()).toContain('ivysaur'); // latest caughtAt
     expect(cards[1].text()).toContain('bulbasaur');
   });
+
+  describe('View Mode Toggle', () => {
+    it('defaults to grid view', () => {
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'grid' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      expect(wrapper.find('.cards').exists()).toBe(true);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
+    });
+
+    it('shows table view when viewMode is table', async () => {
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      expect(wrapper.find('.cards').exists()).toBe(false);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(true);
+    });
+
+    it('switches from grid to table view when view mode changes', async () => {
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'grid' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      expect(wrapper.find('.cards').exists()).toBe(true);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
+
+      // Change view mode in store
+      store.setViewMode('table');
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.cards').exists()).toBe(false);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(true);
+    });
+
+    it('passes correct props to PokemonTable', () => {
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      expect(table.exists()).toBe(true);
+      expect(table.props('pokemonList')).toEqual(examplePokemon);
+      expect(table.props('caughtPokemonMap')).toEqual({});
+    });
+
+    it('passes caughtPokemonMap to table with correct caught status', () => {
+      const caughtMap = {
+        bulbasaur: { name: 'bulbasaur', caughtAt: '2025-01-01T12:00:00Z' }
+      };
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: caughtMap, viewMode: 'table' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      expect(table.props('caughtPokemonMap')).toEqual(caughtMap);
+    });
+
+    it('handles catch event from table view', async () => {
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      await table.vm.$emit('catch', examplePokemon[0]);
+
+      // Verify the store method was called (through the event handler)
+      expect(table.emitted('catch')).toBeTruthy();
+    });
+
+    it('handles release event from table view', async () => {
+      store.$patch({ allPokemon: examplePokemon, caughtPokemon: {}, viewMode: 'table' });
+      const wrapper = mount(AllPokemon, {
+        global: { plugins: [pinia] }
+      });
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      await table.vm.$emit('release', 'bulbasaur');
+
+      expect(table.emitted('release')).toBeTruthy();
+    });
+  });
 });

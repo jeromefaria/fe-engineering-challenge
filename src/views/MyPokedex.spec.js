@@ -115,6 +115,7 @@ describe('MyPokedex.vue', () => {
   });
 
   it('filters Pokémon by name', async () => {
+    vi.useFakeTimers();
     const pinia = createPinia();
     setActivePinia(pinia);
     const store = usePokedexStore();
@@ -129,13 +130,21 @@ describe('MyPokedex.vue', () => {
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
-    const nameInput = wrapper.find('[data-test="filter-name"]');
+    const nameInput = wrapper.find('[data-test="search-input"]');
     await nameInput.setValue('bulb');
+
+    // Wait for debounce (300ms)
+    vi.advanceTimersByTime(300);
     await wrapper.vm.$nextTick();
+
     expect(wrapper.text()).toContain('bulbasaur');
     expect(wrapper.text()).not.toContain('ivysaur');
+
     await nameInput.setValue('');
+    vi.advanceTimersByTime(300);
     await wrapper.vm.$nextTick();
+
+    vi.useRealTimers();
   });
 
   it('filters Pokémon by type', async () => {
@@ -316,5 +325,170 @@ describe('MyPokedex.vue', () => {
     expect(exportButton.exists()).toBe(true);
     await exportButton.trigger('click');
     expect(exportCaughtPokemonToCSV).toHaveBeenCalledWith(store.caughtPokemonList);
+  });
+
+  describe('View Mode Toggle', () => {
+    it('defaults to grid view', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'grid' });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.grid').exists()).toBe(true);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
+    });
+
+    it('shows table view when viewMode is table', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'table' });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.grid').exists()).toBe(false);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(true);
+    });
+
+    it('has view toggle buttons in toolbar', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'grid' });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+
+      expect(gridBtn.exists()).toBe(true);
+      expect(tableBtn.exists()).toBe(true);
+    });
+
+    it('switches from grid to table view when table button is clicked', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'grid' });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.grid').exists()).toBe(true);
+
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+      await tableBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.grid').exists()).toBe(false);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(true);
+    });
+
+    it('switches from table to grid view when grid button is clicked', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'table' });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(true);
+
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      await gridBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.grid').exists()).toBe(true);
+      expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
+    });
+
+    it('passes correct props to PokemonTable', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'table' });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      expect(table.exists()).toBe(true);
+      expect(table.props('isCaught')).toBe(true);
+      expect(table.props('showCheckboxes')).toBe(true);
+      expect(table.props('showCaughtAt')).toBe(true);
+      expect(table.props('showNotes')).toBe(true);
+    });
+
+    it('handles release event from table view', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'table' });
+      vi.spyOn(store, 'uncatchPokemon');
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      await table.vm.$emit('release', 'bulbasaur');
+      await wrapper.vm.$nextTick();
+
+      expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
+    });
+
+    it('handles update-notes event from table view', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const store = usePokedexStore();
+      const newCaught = {};
+      exampleCaughtPokemon.forEach(pokemon => {
+        newCaught[pokemon.name] = { ...pokemon };
+      });
+      store.$patch({ caughtPokemon: newCaught, viewMode: 'table' });
+      vi.spyOn(store, 'updateNotes');
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+      await wrapper.vm.$nextTick();
+
+      const table = wrapper.findComponent({ name: 'PokemonTable' });
+      await table.vm.$emit('update-notes', 'bulbasaur', 'New note');
+      await wrapper.vm.$nextTick();
+
+      expect(store.updateNotes).toHaveBeenCalledWith('bulbasaur', 'New note');
+    });
   });
 });

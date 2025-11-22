@@ -70,4 +70,104 @@ describe('ToolBar.vue', () => {
     expect(wrapper.find('.toolbar-select').exists()).toBe(true);
     expect(wrapper.find('.toolbar-select').text()).toContain('Grass');
   });
+
+  describe('View Toggle', () => {
+    it('does not render view toggle by default', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0 }
+      });
+      expect(wrapper.find('.view-toggle').exists()).toBe(false);
+      expect(wrapper.find('[data-test="view-grid-btn"]').exists()).toBe(false);
+      expect(wrapper.find('[data-test="view-table-btn"]').exists()).toBe(false);
+    });
+
+    it('renders view toggle when showViewToggle is true', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true }
+      });
+      expect(wrapper.find('.view-toggle').exists()).toBe(true);
+      expect(wrapper.find('[data-test="view-grid-btn"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test="view-table-btn"]').exists()).toBe(true);
+    });
+
+    it('marks grid button as active when currentView is grid', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'grid' }
+      });
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+
+      expect(gridBtn.classes()).toContain('active');
+      expect(tableBtn.classes()).not.toContain('active');
+    });
+
+    it('marks table button as active when currentView is table', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'table' }
+      });
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+
+      expect(gridBtn.classes()).not.toContain('active');
+      expect(tableBtn.classes()).toContain('active');
+    });
+
+    it('emits view-change event when grid button is clicked', async () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'table' }
+      });
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      await gridBtn.trigger('click');
+
+      expect(wrapper.emitted('view-change')).toBeTruthy();
+      expect(wrapper.emitted('view-change')[0]).toEqual(['grid']);
+    });
+
+    it('emits view-change event when table button is clicked', async () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'grid' }
+      });
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+      await tableBtn.trigger('click');
+
+      expect(wrapper.emitted('view-change')).toBeTruthy();
+      expect(wrapper.emitted('view-change')[0]).toEqual(['table']);
+    });
+
+    it('has correct ARIA attributes for view toggle buttons', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true, currentView: 'grid' }
+      });
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+
+      expect(gridBtn.attributes('aria-pressed')).toBe('true');
+      expect(tableBtn.attributes('aria-pressed')).toBe('false');
+      expect(gridBtn.attributes('title')).toBe('Grid view');
+      expect(tableBtn.attributes('title')).toBe('Table view');
+    });
+
+    it('view toggle has correct role attribute', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true }
+      });
+      const viewToggle = wrapper.find('.view-toggle');
+
+      expect(viewToggle.attributes('role')).toBe('group');
+      expect(viewToggle.attributes('aria-label')).toBe('View mode');
+    });
+
+    it('renders grid and table icons in buttons', () => {
+      const wrapper = mount(ToolBar, {
+        props: { modelValue: '', debounceMs: 0, showViewToggle: true }
+      });
+      const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
+      const tableBtn = wrapper.find('[data-test="view-table-btn"]');
+
+      expect(gridBtn.find('svg').exists()).toBe(true);
+      expect(tableBtn.find('svg').exists()).toBe(true);
+      expect(gridBtn.text()).toContain('Grid');
+      expect(tableBtn.text()).toContain('Table');
+    });
+  });
 });
