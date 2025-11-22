@@ -86,9 +86,9 @@ describe('MyPokedex.vue', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.text()).toContain('bulbasaur');
     expect(wrapper.text()).toContain('ivysaur');
-    expect(wrapper.text()).toContain('hp:');
+    expect(wrapper.text()).toContain('HP:');
     expect(wrapper.text()).toContain('45');
-    expect(wrapper.text()).toContain('attack:');
+    expect(wrapper.text()).toContain('Attack:');
     expect(wrapper.text()).toContain('49');
     const textareas = wrapper.findAll('textarea');
     expect(textareas.length).toBe(exampleCaughtPokemon.length);
@@ -129,7 +129,7 @@ describe('MyPokedex.vue', () => {
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
-    const nameInput = wrapper.find('input[placeholder="Filter by name…"]');
+    const nameInput = wrapper.find('[data-test="filter-name"]');
     await nameInput.setValue('bulb');
     await wrapper.vm.$nextTick();
     expect(wrapper.text()).toContain('bulbasaur');
@@ -240,31 +240,6 @@ describe('MyPokedex.vue', () => {
     );
   });
 
-  /* it('performs bulk release and persists', async () => {
-    const pinia = createPinia();
-    setActivePinia(pinia);
-    const store = usePokedexStore();
-    const newCaught = {};
-    exampleCaughtPokemon.forEach(pokemon => {
-      newCaught[pokemon.name] = { ...pokemon };
-    });
-    store.$patch({ caughtPokemon: newCaught });
-    vi.spyOn(store, 'uncatchPokemon');
-    vi.spyOn(store, 'updateNotes');
-
-    const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
-    await wrapper.vm.$nextTick();
-    await wrapper.vm.$nextTick();
-    const checks = wrapper.findAll('input.select-checkbox');
-    await checks[0].setValue(true);
-    await checks[1].setValue(true);
-    await wrapper.vm.$nextTick();
-    const bulkBtn = wrapper.find('button.btn-secondary');
-    await bulkBtn.trigger('click');
-    expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
-    expect(store.uncatchPokemon).toHaveBeenCalledWith('ivysaur');
-    expect(localStorage.setItem).toHaveBeenCalledWith('mypokedex-caught', JSON.stringify({}));
-  }); */
   it('performs bulk release and persists', async () => {
     const pinia = createPinia();
     setActivePinia(pinia);

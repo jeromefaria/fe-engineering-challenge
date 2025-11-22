@@ -83,5 +83,24 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  build: {
+    // Enable minification with esbuild for faster builds
+    minify: 'esbuild',
+    // CSS code splitting
+    cssCodeSplit: true,
+    // Optimize chunk size
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor': ['vue', 'pinia'],
+          'pokemon-api': ['./src/api/pokemon.js']
+        }
+      }
+    },
+    // Target modern browsers for better optimization
+    target: 'esnext',
+    // Source maps for debugging
+    sourcemap: false
   }
 })
