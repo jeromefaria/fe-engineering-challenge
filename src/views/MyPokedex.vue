@@ -8,24 +8,20 @@
         class="toolbar-input"
         data-test="filter-name"
       />
-
       <select v-model="filterType" class="toolbar-select" data-test="filter-type">
         <option value="">All types</option>
         <option v-for="t in allTypes" :value="t" :key="t">{{ t }}</option>
       </select>
-
       <select v-model="sortKey" class="toolbar-select" data-test="sort-key">
         <option value="name">Name</option>
         <option value="height">Height</option>
         <option value="type">Types</option>
         <option value="caughtAt">Caught At</option>
       </select>
-
       <select v-model="sortOrder" class="toolbar-select" data-test="sort-order">
         <option value="asc">Asc</option>
         <option value="desc">Desc</option>
       </select>
-
       <button
         @click="bulkRelease"
         class="btn-secondary"
@@ -34,16 +30,13 @@
       >
         Release Selected
       </button>
-
       <button @click="exportCSV" class="export-button">Export to CSV</button>
     </div>
-
     <!-- 📋 Empty state -->
     <div v-if="filteredAndSortedPokemon.length === 0" class="empty">
       You haven't caught any Pokémon yet.
     </div>
-
-    <!-- 🎮 Grid view with cards -->
+    <!-- 🎮 Grid/Table view -->
     <div v-else class="grid">
       <div v-for="pokemon in filteredAndSortedPokemon" :key="pokemon.id" class="pokemon-card">
         <input
@@ -52,7 +45,6 @@
           :value="pokemon.name"
           class="select-checkbox"
         />
-
         <div class="image-wrapper">
           <img
             v-show="!loadingImages[pokemon.name]"
@@ -64,9 +56,7 @@
           />
           <div v-if="loadingImages[pokemon.name]" class="spinner"></div>
         </div>
-
         <h3 class="pokemon-name">{{ pokemon.name }}</h3>
-
         <div class="pokemon-details">
           <div><span class="detail-label">Height:</span> {{ pokemon.height }}</div>
           <div><span class="detail-label">Weight:</span> {{ pokemon.weight }}</div>
@@ -79,24 +69,22 @@
             </span>
           </div>
         </div>
-
         <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
           <li v-for="stat in pokemon.stats" :key="stat.stat.name">
             <span class="stat-label">{{ statLabel(stat.stat.name) }}:</span>
             <span class="stat-value">{{ stat.base_stat }}</span>
           </li>
         </ul>
-
         <textarea
           v-model="notes[pokemon.name]"
           placeholder="Add notes"
           @blur="updateNotes(pokemon.name)"
           class="notes-textarea"
         ></textarea>
-
-        <div class="caught-at">Caught on: {{ formatDate(pokemon.caughtAt) }}</div>
-
-        <!-- 🎮 Button group for actions -->
+        <div class="caught-at">
+          <strong>Caught on:</strong>
+          {{ formatDate(pokemon.caughtAt) }}
+        </div>
         <div class="button-group">
           <button
             @click="releasePokemon(pokemon.name)"
@@ -105,7 +93,6 @@
           >
             Release
           </button>
-
           <button
             @click="handleShare(pokemon)"
             class="btn-share"
@@ -123,26 +110,20 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              <path d="M22 12v3a2 2 0 0 1-2 2h-7" />
+              <path d="M6 16v-6" />
+              <path d="M18 12l-8-8" />
             </svg>
             Share
           </button>
         </div>
-
-        <!-- 💬 Share feedback message -->
-        <transition name="fade">
-          <div
-            v-if="shareMessages[pokemon.name]"
-            class="share-message"
-            :class="shareMessageClasses[pokemon.name]"
-          >
-            {{ shareMessages[pokemon.name] }}
-          </div>
-        </transition>
+        <div
+          v-if="shareMessages[pokemon.name]"
+          class="share-message"
+          :class="shareMessageClasses[pokemon.name]"
+        >
+          {{ shareMessages[pokemon.name] }}
+        </div>
       </div>
     </div>
   </section>
@@ -156,15 +137,7 @@ import { sharePokemon } from '@/utils/share';
 import { SHARE_MESSAGES, TIMINGS, STAT_LABELS } from '@/constants/pokemon';
 import { exportCaughtPokemonToCSV } from '@/utils/csv';
 
-/**
- * 🎮 MyPokedex View Component
- * Displays caught Pokémon with filtering, sorting, notes, and share functionality
- */
-
-// 🏪 Store access
 const store = usePokedexStore();
-
-// 🎨 Reactive state
 const filterTerm = ref('');
 const filterType = ref('');
 const sortKey = ref('name');
@@ -174,11 +147,9 @@ const loadingImages = reactive({});
 const allTypes = ref([]);
 const notes = reactive({});
 
-// 💬 Share state - per-pokemon messages
 const shareMessages = reactive({});
 const shareMessageClasses = reactive({});
 
-// 🔄 Watch for changes and update
 watch(
   () => store.caughtPokemonList,
   newList => {
@@ -190,65 +161,29 @@ watch(
   { immediate: true }
 );
 
-/**
- * 🎬 Lifecycle: fetch all types on mount
- */
 onMounted(async () => {
   allTypes.value = await fetchAllTypes();
 });
 
-/**
- * 🖼️ Handle successful image load
- * @param {string} name - Pokemon name
- */
 function onImageLoad(name) {
   loadingImages[name] = false;
 }
-
-/**
- * ❌ Handle image load error
- * @param {string} name - Pokemon name
- */
 function onImageError(name) {
   loadingImages[name] = false;
 }
-
-/**
- * 📝 Update notes for a Pokemon
- * @param {string} name - Pokemon name
- */
 function updateNotes(name) {
   store.updateNotes(name, notes[name]);
 }
-
-/**
- * 🔓 Release a single Pokemon
- * @param {string} name - Pokemon name
- */
 function releasePokemon(name) {
   store.uncatchPokemon(name);
 }
-
-/**
- * 📦 Export caught Pokemon to CSV
- */
 function exportCSV() {
   exportCaughtPokemonToCSV(store.caughtPokemonList);
 }
-
-/**
- * 🗑️ Bulk release selected Pokemon
- */
 function bulkRelease() {
   selectedPokemonNames.value.forEach(name => store.uncatchPokemon(name));
   selectedPokemonNames.value = [];
 }
-
-/**
- * 📅 Format date string for display
- * @param {string} dateString - ISO date string
- * @returns {string} Formatted date
- */
 function formatDate(dateString) {
   if (!dateString) return '';
   return new Date(dateString).toLocaleDateString(undefined, {
@@ -257,16 +192,9 @@ function formatDate(dateString) {
     day: 'numeric'
   });
 }
-
-/**
- * 📤 Handle sharing a Pokemon
- * Uses share utility and displays feedback per Pokemon
- * @param {Object} pokemon - Pokemon to share
- */
 async function handleShare(pokemon) {
   try {
     const result = await sharePokemon(pokemon, true);
-
     if (result.success) {
       const message =
         result.method === 'native'
@@ -280,35 +208,16 @@ async function handleShare(pokemon) {
     showShareMessage(pokemon.name, SHARE_MESSAGES.ERROR_FAILED, 'error');
   }
 }
-
-/**
- * 💬 Show share feedback message for specific Pokemon
- * @param {string} pokemonName - Name of the Pokemon
- * @param {string} message - Message to display
- * @param {string} type - Message type ('success' or 'error')
- */
 function showShareMessage(pokemonName, message, type) {
   shareMessages[pokemonName] = message;
   shareMessageClasses[pokemonName] = type;
-
   setTimeout(() => {
     shareMessages[pokemonName] = '';
   }, TIMINGS.SHARE_MESSAGE_DURATION);
 }
-
-/**
- * 🏷️ Get formatted stat label
- * @param {string} statName - Raw stat name
- * @returns {string} Formatted label
- */
 function statLabel(statName) {
   return STAT_LABELS[statName] || statName.charAt(0).toUpperCase() + statName.slice(1);
 }
-
-/**
- * 🌐 Fetch all Pokemon types from API
- * @returns {Promise<Array<string>>} Array of type names
- */
 async function fetchAllTypes() {
   try {
     const response = await fetch('https://pokeapi.co/api/v2/type');
@@ -320,27 +229,20 @@ async function fetchAllTypes() {
   }
 }
 
-/**
- * 🔍 Computed: Filtered and sorted Pokemon list
- * Applies all filters and sorting based on current selections
- */
 const filteredAndSortedPokemon = computed(() => {
   let list = store.caughtPokemonList || [];
-
-  // 🔍 Filter by name
+  // Filter by name
   if (filterTerm.value) {
     const term = filterTerm.value.toLowerCase();
     list = list.filter(p => p.name.toLowerCase().includes(term));
   }
-
-  // 🏷️ Filter by type
+  // Filter by type
   if (filterType.value) {
     list = list.filter(p => {
       return p.types?.some(t => t.type.name === filterType.value);
     });
   }
-
-  // 📊 Sort by selected key and order
+  // Sort by selected key and order
   if (sortKey.value === 'name') {
     list = list.slice().sort((a, b) => {
       const aName = a.name || '';
@@ -364,16 +266,12 @@ const filteredAndSortedPokemon = computed(() => {
       return sortOrder.value === 'asc' ? aTime.localeCompare(bTime) : bTime.localeCompare(aTime);
     });
   }
-
   return list;
 });
 </script>
 
 <style scoped>
-/* ========================================
-   🎨 Toolbar Styles
-   ======================================== */
-
+/* Toolbar Styles */
 .toolbar {
   display: flex;
   gap: 1rem;
@@ -381,7 +279,6 @@ const filteredAndSortedPokemon = computed(() => {
   flex-wrap: wrap;
   align-items: center;
 }
-
 .toolbar-input,
 .toolbar-select {
   padding: 0.45em 0.7em;
@@ -389,7 +286,6 @@ const filteredAndSortedPokemon = computed(() => {
   border-radius: 5px;
   font-size: 1em;
 }
-
 .export-button {
   padding: 0.5rem 1rem;
   background-color: #00785d;
@@ -398,33 +294,21 @@ const filteredAndSortedPokemon = computed(() => {
   border-radius: 4px;
   cursor: pointer;
 }
-
 .select-checkbox {
   margin-bottom: 0.5rem;
 }
-
-/* ========================================
-   📦 Grid Layout
-   ======================================== */
-
+/* Grid Layout */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 1.4rem;
   justify-items: center;
 }
-
-/* ========================================
-   🎮 Pokemon Card Styles
-   Component-specific overrides only
-   Most styles inherited from components.css
-   ======================================== */
-
+/* Pokemon Card Styles */
 .pokemon-card {
   width: 220px;
   position: relative;
 }
-
 .image-wrapper {
   width: 100%;
   height: 100px;
@@ -433,7 +317,6 @@ const filteredAndSortedPokemon = computed(() => {
   justify-content: center;
   margin-bottom: 0.5rem;
 }
-
 .pokemon-image {
   width: 96px;
   height: 96px;
@@ -441,7 +324,6 @@ const filteredAndSortedPokemon = computed(() => {
   border-radius: 6px;
   background: #f7f8fa;
 }
-
 .pokemon-name {
   margin-bottom: 0.5rem;
   text-transform: capitalize;
@@ -449,21 +331,18 @@ const filteredAndSortedPokemon = computed(() => {
   font-weight: bold;
   color: #2c3e50;
 }
-
 .pokemon-details {
   width: 100%;
   text-align: left;
   margin-bottom: 0.7rem;
   font-size: 0.9em;
 }
-
 .detail-label {
   font-weight: bold;
   margin-right: 0.3em;
   text-transform: capitalize;
   color: #16796c;
 }
-
 .stat-list {
   list-style: none;
   margin: 0.3rem 0 0.2rem 0;
@@ -472,20 +351,17 @@ const filteredAndSortedPokemon = computed(() => {
   text-align: left;
   width: 100%;
 }
-
 .stat-label {
   font-weight: bold;
   text-transform: capitalize;
   margin-right: 0.3em;
   color: #6f32bb;
 }
-
 .stat-value {
   margin-left: 0.1em;
   font-family: monospace;
   color: #2c3e50;
 }
-
 .notes-textarea {
   width: 100%;
   min-height: 60px;
@@ -497,7 +373,6 @@ const filteredAndSortedPokemon = computed(() => {
   background: #f8f8f8;
   font-size: 1em;
 }
-
 .caught-at {
   font-size: 0.87em;
   color: #666;
@@ -505,12 +380,6 @@ const filteredAndSortedPokemon = computed(() => {
   text-align: left;
   width: 100%;
 }
-
-/* ========================================
-   🔘 Button Styles
-   Inherits from components.css
-   ======================================== */
-
 .button-group {
   display: flex;
   gap: 0.5rem;
@@ -518,7 +387,6 @@ const filteredAndSortedPokemon = computed(() => {
   margin-top: 0.5rem;
   padding: 0.3rem 0 0.3rem;
 }
-
 .btn:hover,
 .btn-primary:hover,
 .btn-secondary:hover,
@@ -526,18 +394,12 @@ const filteredAndSortedPokemon = computed(() => {
   opacity: 0.85;
   transform: translateY(-1px);
 }
-
 .btn:active,
 .btn-primary:active,
 .btn-secondary:active,
 .btn-share:active {
   transform: translateY(0);
 }
-
-/* ========================================
-   💬 Share Message Feedback
-   ======================================== */
-
 .share-message {
   margin-top: 0.5rem;
   padding: 0.4rem 0.6rem;
@@ -547,37 +409,24 @@ const filteredAndSortedPokemon = computed(() => {
   font-weight: 500;
   width: 100%;
 }
-
 .share-message.success {
   background-color: #d4edda;
   color: #155724;
   border: 1px solid #c3e6cb;
 }
-
 .share-message.error {
   background-color: #f8d7da;
   color: #721c24;
   border: 1px solid #f5c6cb;
 }
-
-/* ========================================
-   ✨ Transitions
-   ======================================== */
-
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;
 }
-
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
 }
-
-/* ========================================
-   🔄 Loading Spinner
-   ======================================== */
-
 .spinner {
   width: 40px;
   height: 40px;
@@ -586,7 +435,6 @@ const filteredAndSortedPokemon = computed(() => {
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
-
 @keyframes spin {
   0% {
     transform: rotate(0deg);
@@ -595,11 +443,6 @@ const filteredAndSortedPokemon = computed(() => {
     transform: rotate(360deg);
   }
 }
-
-/* ========================================
-   📭 Empty State
-   ======================================== */
-
 .empty {
   color: #444;
   text-align: center;

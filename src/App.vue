@@ -8,7 +8,6 @@
         >
       </nav>
     </header>
-
     <main class="app-main">
       <router-view />
     </main>
@@ -25,20 +24,17 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   min-height: 100vh;
 }
-
 .app-header {
   background-color: var(--color-primary);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   color: white;
   padding: 1rem;
 }
-
 .nav {
   display: flex;
   gap: 1.5rem;
   justify-content: center;
 }
-
 .nav-link {
   border-bottom: 2px solid transparent;
   color: white;
@@ -48,12 +44,10 @@
   text-decoration: none;
   transition: border-color 0.3s ease;
 }
-
 .nav-link:hover,
 .nav-link.active {
   border-color: #f5f5f5;
 }
-
 .app-main {
   box-sizing: border-box;
   flex-grow: 1;

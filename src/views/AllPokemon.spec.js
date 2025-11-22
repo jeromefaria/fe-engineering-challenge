@@ -15,7 +15,8 @@ const examplePokemon = [
     stats: [
       { stat: { name: 'hp' }, base_stat: 45 },
       { stat: { name: 'attack' }, base_stat: 49 }
-    ]
+    ],
+    caughtAt: '2025-01-01T12:00:00Z'
   },
   {
     id: 2,
@@ -27,13 +28,13 @@ const examplePokemon = [
     stats: [
       { stat: { name: 'hp' }, base_stat: 60 },
       { stat: { name: 'attack' }, base_stat: 62 }
-    ]
+    ],
+    caughtAt: '2025-12-31T12:00:00Z'
   }
 ];
 
 describe('AllPokemon.vue', () => {
   let pinia, store;
-
   beforeEach(() => {
     pinia = createPinia();
     setActivePinia(pinia);
@@ -65,14 +66,47 @@ describe('AllPokemon.vue', () => {
     });
     expect(wrapper.text()).toContain('bulbasaur');
     expect(wrapper.text()).toContain('ivysaur');
-
     const input = wrapper.find('input.search-input');
     await input.setValue('bulba');
     await wrapper.vm.$nextTick();
-
     expect(wrapper.text()).toContain('bulbasaur');
     expect(wrapper.text()).not.toContain('ivysaur');
   });
 
-  // ... rest of your tests
+  it('renders caughtAt field for each Pokémon', async () => {
+    store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
+    const wrapper = mount(AllPokemon, {
+      global: { plugins: [pinia] }
+    });
+    expect(wrapper.html()).toContain('Caught At');
+    expect(wrapper.html()).toContain('2025');
+  });
+
+  it('sorts Pokémon by caughtAt ascending', async () => {
+    store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
+    const wrapper = mount(AllPokemon, {
+      global: { plugins: [pinia] }
+    });
+    // Set sortKey to caughtAt, asc order
+    wrapper.vm.sortKey = 'caughtAt';
+    wrapper.vm.sortOrder = 'asc';
+    await wrapper.vm.$nextTick();
+    const cards = wrapper.findAll('.pokemon-card');
+    expect(cards[0].text()).toContain('bulbasaur'); // earliest caughtAt
+    expect(cards[1].text()).toContain('ivysaur');
+  });
+
+  it('sorts Pokémon by caughtAt descending', async () => {
+    store.$patch({ allPokemon: examplePokemon, caughtPokemon: [] });
+    const wrapper = mount(AllPokemon, {
+      global: { plugins: [pinia] }
+    });
+    // Set sortKey to caughtAt, desc order
+    wrapper.vm.sortKey = 'caughtAt';
+    wrapper.vm.sortOrder = 'desc';
+    await wrapper.vm.$nextTick();
+    const cards = wrapper.findAll('.pokemon-card');
+    expect(cards[0].text()).toContain('ivysaur'); // latest caughtAt
+    expect(cards[1].text()).toContain('bulbasaur');
+  });
 });

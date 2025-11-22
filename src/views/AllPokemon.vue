@@ -16,7 +16,6 @@
         <option value="desc">Desc</option>
       </select>
     </ToolBar>
-
     <div v-if="error" class="error-message">{{ error }}</div>
     <div v-else-if="filteredAndSortedPokemon.length === 0" class="empty">No Pokémon found.</div>
     <div v-else class="cards">
@@ -44,17 +43,14 @@ const searchTerm = ref('');
 const filterType = ref('');
 const sortKey = ref('name');
 const sortOrder = ref('asc');
-
 const allPokemon = computed(() => store.allPokemon || []);
 const caughtPokemon = computed(() => store.caughtPokemon || {});
-
 const allTypes = computed(() =>
   Array.from(new Set(allPokemon.value.flatMap(p => p.types?.map(t => t.type.name) ?? [])))
 );
 
 const filteredAndSortedPokemon = computed(() => {
   let list = allPokemon.value;
-
   if (searchTerm.value) {
     const term = searchTerm.value.toLowerCase();
     list = list.filter(p => p.name.toLowerCase().includes(term));
@@ -85,12 +81,4 @@ const filteredAndSortedPokemon = computed(() => {
   }
   return list;
 });
-
-function toggleCatchStatus(pokemon) {
-  if (caughtPokemon.value[pokemon.name]) {
-    store.uncatchPokemon(pokemon.name);
-  } else {
-    store.catchPokemon(pokemon);
-  }
-}
 </script>

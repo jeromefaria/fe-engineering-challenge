@@ -38,13 +38,11 @@ export const usePokedexStore = defineStore('pokedex', {
     loading: false,
     error: null
   }),
-
   getters: {
     caughtPokemonList: state => Object.values(state.caughtPokemon),
     isCaught: state => name => !!state.caughtPokemon[name],
     caughtCount: state => Object.keys(state.caughtPokemon).length
   },
-
   actions: {
     async fetchAllPokemon() {
       this.loading = true;
@@ -79,7 +77,6 @@ export const usePokedexStore = defineStore('pokedex', {
         this.loading = false;
       }
     },
-
     async catchPokemon(pokemon) {
       try {
         const details = await fetchPokemonDetails(pokemon.name);
@@ -110,19 +107,16 @@ export const usePokedexStore = defineStore('pokedex', {
       saveCaughtToStorage(this.caughtPokemon);
       // Optionally update 'allPokemon' caughtAt/notes if needed
     },
-
     uncatchPokemon(name) {
       delete this.caughtPokemon[name];
       saveCaughtToStorage(this.caughtPokemon);
     },
-
     updateNotes(name, notes) {
       if (this.caughtPokemon[name]) {
         this.caughtPokemon[name].notes = notes;
         saveCaughtToStorage(this.caughtPokemon);
       }
     },
-
     // Optional: Manual sync to localStorage for edge cases
     saveAllState() {
       saveCaughtToStorage(this.caughtPokemon);

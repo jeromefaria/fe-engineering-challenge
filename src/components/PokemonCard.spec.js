@@ -91,6 +91,19 @@ describe('PokemonCard', () => {
       const img = wrapper.find('.pokemon-image');
       expect(img.attributes('src')).toContain('placeholder');
     });
+
+    it('renders caughtAt field when present', () => {
+      const pokemonWithCaughtAt = {
+        ...mockPokemon,
+        caughtAt: '2025-11-22T15:00:00.000Z'
+      };
+      const wrapper = mount(PokemonCard, {
+        props: { pokemon: pokemonWithCaughtAt, isCaught: true }
+      });
+      expect(wrapper.find('.caught-at-card').exists()).toBe(true);
+      expect(wrapper.find('.caught-at-card').text()).toContain('Caught At:');
+      expect(wrapper.find('.caught-at-card').text()).toContain('2025');
+    });
   });
 
   // ========================================

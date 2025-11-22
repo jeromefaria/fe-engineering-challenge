@@ -8,6 +8,10 @@
     <div><span class="detail-label">Sp. Atk:</span> {{ statsMap['special-attack'] }}</div>
     <div><span class="detail-label">Sp. Def:</span> {{ statsMap['special-defense'] }}</div>
     <div><span class="detail-label">Speed:</span> {{ statsMap.speed }}</div>
+    <div v-if="pokemon.caughtAt" class="caught-at-detail">
+      <span class="detail-label">Caught At:</span>
+      {{ formatDate(pokemon.caughtAt) }}
+    </div>
   </div>
 </template>
 
@@ -28,15 +32,22 @@ const statsMap = computed(() => {
     'special-defense': '-',
     speed: '-'
   };
-
   if (props.pokemon.stats) {
     props.pokemon.stats.forEach(stat => {
       map[stat.stat.name] = stat.base_stat;
     });
   }
-
   return map;
 });
+
+function formatDate(dateString) {
+  if (!dateString) return '';
+  return new Date(dateString).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
 </script>
 
 <style scoped>
@@ -48,11 +59,15 @@ const statsMap = computed(() => {
   gap: 0.1rem;
   margin-top: 0.6rem;
 }
-
 .detail-label {
   font-weight: bold;
   margin-right: 0.23em;
   text-transform: capitalize;
   color: #1676c1;
+}
+.caught-at-detail {
+  margin-top: 0.4rem;
+  font-size: 0.93em;
+  color: #543;
 }
 </style>

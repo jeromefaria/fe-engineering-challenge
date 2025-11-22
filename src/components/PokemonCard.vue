@@ -12,15 +12,12 @@
       class="pokemon-image"
       loading="lazy"
     />
-
     <!-- 📝 Pokemon Name -->
     <div class="pokemon-name">{{ pokemon.name }}</div>
-
     <!-- 📊 Pokemon Details -->
     <div class="pokemon-details">
       <div><span class="detail-label">Height:</span> {{ pokemon.height }}</div>
       <div><span class="detail-label">Weight:</span> {{ pokemon.weight }}</div>
-
       <!-- 🏷️ Pokemon Types -->
       <div class="pokemon-types">
         <span class="detail-label">Types: </span>
@@ -31,8 +28,11 @@
           </span>
         </span>
       </div>
+      <div v-if="pokemon.caughtAt" class="caught-at-card">
+        <span class="detail-label">Caught At:</span>
+        {{ formatDate(pokemon.caughtAt) }}
+      </div>
     </div>
-
     <!-- 📈 Stats List -->
     <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
       <li v-for="stat in pokemon.stats" :key="stat.stat.name">
@@ -42,7 +42,6 @@
         <span class="stat-value">{{ stat.base_stat }}</span>
       </li>
     </ul>
-
     <!-- 🎮 Action buttons container -->
     <div class="button-group">
       <!-- ✅ Catch Button -->
@@ -56,7 +55,6 @@
       >
         Catch
       </button>
-
       <!-- 🔓 Release Button -->
       <button
         v-else
@@ -68,7 +66,6 @@
       >
         Release
       </button>
-
       <!-- 📤 Share Button -->
       <button
         class="btn-share"
@@ -98,7 +95,6 @@
         Share
       </button>
     </div>
-
     <!-- 💬 Share feedback message -->
     <transition name="fade">
       <div v-if="shareMessage" class="share-message" :class="shareMessageClass">
@@ -114,79 +110,42 @@ import placeholderImage from '@/assets/placeholder.png';
 import { useSharePokemon } from '@/composables/useSharePokemon';
 import { STAT_LABELS } from '@/constants/pokemon';
 
-/**
- * 🎮 PokemonCard Component
- * Displays a single Pokémon with stats, image, and action buttons
- * Supports catching, releasing, and sharing Pokémon
- */
-
-// 📥 Component Props
 const props = defineProps({
-  /** The Pokémon object containing all data */
   pokemon: { type: Object, required: true },
-  /** Whether this Pokémon is caught */
   isCaught: { type: Boolean, default: false }
 });
-
-// 📤 Component Events
 const emit = defineEmits(['catch', 'release']);
-
-// 📤 Share composable
 const { shareMessage, shareMessageClass, handleShare: shareAction } = useSharePokemon();
-
-// 📊 Memoized stat labels for better performance
 const statLabels = STAT_LABELS;
-
-/**
- * 💬 Computed tooltip for share button
- * Provides context-aware tooltip based on caught status
- */
 const shareTooltip = computed(() => {
   return props.isCaught ? 'Share this caught Pokémon!' : 'Share this Pokémon';
 });
-
-/**
- * 🏷️ Format stat label for display
- * Capitalizes first letter and converts hyphens to spaces
- *
- * @param {string} label - Raw stat label
- * @returns {string} Formatted label
- */
 function formatStatLabel(label) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
-
-/**
- * ✅ Handle catching the Pokémon
- * Emits catch event to parent component
- */
 function handleCatch() {
   emit('catch', props.pokemon);
 }
-
-/**
- * 🔓 Handle releasing the Pokémon
- * Emits release event to parent component
- */
 function handleRelease() {
   emit('release', props.pokemon);
 }
-
-/**
- * 📤 Handle sharing the Pokémon
- * Uses composable to share with proper feedback
- */
 async function handleShare() {
   await shareAction(props.pokemon, props.isCaught);
+}
+function formatDate(dateString) {
+  if (!dateString) return '';
+  return new Date(dateString).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
 }
 </script>
 
 <style scoped>
-/*
- * 🎨 Component-Specific Styles
- * Most styles are now centralized in components.css
- * Only component-unique styles remain here
- */
-
-/* No additional scoped styles needed - all moved to components.css */
+.caught-at-card {
+  margin-top: 0.4rem;
+  font-size: 0.93em;
+  color: #543;
+}
 </style>
