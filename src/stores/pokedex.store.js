@@ -3,6 +3,7 @@ import { fetchPokemonList, fetchPokemonDetails, retryWithBackoff } from '@/api/p
 import { createStorageHelper } from '@/utils/storage';
 import { STORAGE_KEYS, VIEW_MODES } from '@/constants/pokemon';
 import { getUserMessage, isNetworkError, logError } from '@/utils/errors';
+import { offlineQueue } from '@/utils/offlineQueue';
 
 // Create storage helpers with default values
 const caughtStorage = createStorageHelper(STORAGE_KEYS.CAUGHT, {});
@@ -137,6 +138,27 @@ export const usePokedexStore = defineStore('pokedex', {
     saveAllState() {
       caughtStorage.save(this.caughtPokemon);
       allPokemonStorage.save(this.allPokemon);
+    },
+    /**
+     * Process offline queue - sync pending operations when connection is restored
+     * @returns {Promise<Object>} Results of processing
+     */
+    async processOfflineQueue() {
+      const handlers = {
+        catch: async payload => {
+          await this.catchPokemon(payload);
+        },
+        release: async payload => {
+          this.uncatchPokemon(payload.name);
+        },
+        updateNotes: async payload => {
+          this.updateNotes(payload.name, payload.notes);
+        }
+      };
+
+      const results = await offlineQueue.process(handlers);
+      console.log('[PokedexStore] Offline queue processed:', results);
+      return results;
     }
   }
 });

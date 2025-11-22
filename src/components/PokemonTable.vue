@@ -1,7 +1,9 @@
 <template>
   <div class="table-container">
     <table class="pokemon-table">
-      <caption class="sr-only">Pokemon list with stats and actions</caption>
+      <caption class="sr-only">
+        Pokemon list with stats and actions
+      </caption>
       <thead>
         <tr>
           <th scope="col" v-if="showCheckboxes">
@@ -73,7 +75,9 @@
           <td class="stat-cell">{{ getStat(pokemon, 'speed') }}</td>
           <td v-if="showCaughtAt" class="date-cell">{{ formatDateOrDash(pokemon.caughtAt) }}</td>
           <td v-if="showNotes" class="notes-cell">
-            <label :for="`notes-${pokemon.name}`" class="sr-only">Notes for {{ pokemon.name }}</label>
+            <label :for="`notes-${pokemon.name}`" class="sr-only"
+              >Notes for {{ pokemon.name }}</label
+            >
             <textarea
               :id="`notes-${pokemon.name}`"
               :value="pokemon.notes || ''"

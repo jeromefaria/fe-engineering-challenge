@@ -36,9 +36,7 @@
     <!-- 📈 Stats List -->
     <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
       <li v-for="stat in pokemon.stats" :key="stat.stat.name">
-        <span class="stat-label">
-          {{ formatStatLabel(stat.stat.name) }}:
-        </span>
+        <span class="stat-label"> {{ formatStatLabel(stat.stat.name) }}: </span>
         <span class="stat-value">{{ stat.base_stat }}</span>
       </li>
     </ul>

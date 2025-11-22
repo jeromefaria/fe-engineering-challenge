@@ -28,11 +28,25 @@
     </ToolBar>
     <div v-if="store.error && !store.isOffline" class="error-message" role="alert">
       {{ store.error }}
-      <button @click="retryFetch" type="button" class="retry-button" aria-label="Retry loading Pokemon data">Retry</button>
+      <button
+        @click="retryFetch"
+        type="button"
+        class="retry-button"
+        aria-label="Retry loading Pokemon data"
+      >
+        Retry
+      </button>
     </div>
     <div v-else-if="store.isOffline && allPokemon.length > 0" class="warning-message" role="alert">
       You're offline. Showing cached data.
-      <button @click="retryFetch" type="button" class="retry-button" aria-label="Retry connection to Pokemon API">Retry Connection</button>
+      <button
+        @click="retryFetch"
+        type="button"
+        class="retry-button"
+        aria-label="Retry connection to Pokemon API"
+      >
+        Retry Connection
+      </button>
     </div>
     <div v-else-if="filteredAndSortedPokemon.length === 0 && !store.loading" class="empty">
       No Pokémon found.

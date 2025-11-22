@@ -15,7 +15,9 @@
           role="alert"
         >
           <div class="notification-content">
-            <span class="notification-icon" aria-hidden="true">{{ getIcon(notification.type) }}</span>
+            <span class="notification-icon" aria-hidden="true">{{
+              getIcon(notification.type)
+            }}</span>
             <span class="notification-message">{{ notification.message }}</span>
           </div>
           <button

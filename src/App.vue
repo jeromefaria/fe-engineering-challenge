@@ -1,6 +1,7 @@
 <template>
   <div id="app">
     <a href="#main-content" class="skip-link">Skip to main content</a>
+    <NetworkIndicator @retry-sync="handleRetrySync" />
     <header class="app-header">
       <nav class="nav" aria-label="Main navigation">
         <router-link to="/" class="nav-link" active-class="active" exact>All Pokémon</router-link>
@@ -17,7 +18,57 @@
 </template>
 
 <script setup>
+import { watch, onMounted } from 'vue';
 import NotificationContainer from '@/components/NotificationContainer.vue';
+import NetworkIndicator from '@/components/NetworkIndicator.vue';
+import { useNetworkStatus } from '@/composables/useNetworkStatus';
+import { usePokedexStore } from '@/stores/pokedex.store';
+import { useNotification } from '@/composables/useNotification';
+
+const { isOnline } = useNetworkStatus();
+const store = usePokedexStore();
+const { showSuccess, showError } = useNotification();
+
+/**
+ * Process offline queue when connection is restored
+ */
+const processQueue = async () => {
+  try {
+    const results = await store.processOfflineQueue();
+    if (results.success > 0) {
+      showSuccess(`Synced ${results.success} offline action${results.success === 1 ? '' : 's'}`);
+    }
+    if (results.failed > 0) {
+      showError(`Failed to sync ${results.failed} action${results.failed === 1 ? '' : 's'}`);
+    }
+  } catch (error) {
+    console.error('[App] Error processing offline queue:', error);
+    showError('Failed to sync offline changes');
+  }
+};
+
+/**
+ * Handle manual retry sync button
+ */
+const handleRetrySync = () => {
+  processQueue();
+};
+
+// Watch for connection changes and auto-sync
+watch(isOnline, (online, wasOnline) => {
+  if (online && wasOnline === false) {
+    console.log('[App] Connection restored, processing offline queue');
+    // Delay slightly to ensure connection is stable
+    setTimeout(processQueue, 1000);
+  }
+});
+
+// Process queue on mount if online (in case of refresh with pending items)
+onMounted(() => {
+  if (isOnline.value) {
+    setTimeout(processQueue, 2000);
+  }
+});
 </script>
 
 <style scoped>

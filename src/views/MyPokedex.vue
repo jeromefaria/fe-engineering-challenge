@@ -10,7 +10,12 @@
       @view-change="handleViewChange"
     >
       <label for="my-filter-type" class="sr-only">Filter by type</label>
-      <select id="my-filter-type" v-model="filterType" class="toolbar-select" data-test="filter-type">
+      <select
+        id="my-filter-type"
+        v-model="filterType"
+        class="toolbar-select"
+        data-test="filter-type"
+      >
         <option value="">All types</option>
         <option v-for="t in allTypes" :value="t" :key="t">{{ t }}</option>
       </select>
@@ -36,7 +41,14 @@
       >
         Release Selected
       </button>
-      <button @click="exportCSV" type="button" class="export-button" aria-label="Export all caught Pokemon to CSV file">Export to CSV</button>
+      <button
+        @click="exportCSV"
+        type="button"
+        class="export-button"
+        aria-label="Export all caught Pokemon to CSV file"
+      >
+        Export to CSV
+      </button>
     </ToolBar>
     <!-- 📋 Empty state -->
     <div v-if="filteredAndSortedPokemon.length === 0" class="empty">
