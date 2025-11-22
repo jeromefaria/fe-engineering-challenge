@@ -1,7 +1,10 @@
 <template>
   <div class="toolbar" v-bind="$attrs">
+    <label for="search-pokemon" class="sr-only">Search Pokemon</label>
     <input
+      id="search-pokemon"
       v-model="searchInput"
+      type="search"
       class="toolbar-input search-input"
       :placeholder="searchPlaceholder"
       :aria-label="searchPlaceholder"
@@ -11,10 +14,11 @@
     <div v-if="showViewToggle" class="view-toggle" role="group" aria-label="View mode">
       <button
         @click="handleViewChange('grid')"
+        type="button"
         :class="['view-btn', { active: currentView === 'grid' }]"
         :aria-pressed="currentView === 'grid'"
+        aria-label="Switch to grid view"
         data-test="view-grid-btn"
-        title="Grid view"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -26,6 +30,7 @@
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
+          aria-hidden="true"
         >
           <rect x="3" y="3" width="7" height="7" />
           <rect x="14" y="3" width="7" height="7" />
@@ -36,10 +41,11 @@
       </button>
       <button
         @click="handleViewChange('table')"
+        type="button"
         :class="['view-btn', { active: currentView === 'table' }]"
         :aria-pressed="currentView === 'table'"
+        aria-label="Switch to table view"
         data-test="view-table-btn"
-        title="Table view"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -51,6 +57,7 @@
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
+          aria-hidden="true"
         >
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />

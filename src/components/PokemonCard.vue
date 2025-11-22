@@ -37,7 +37,7 @@
     <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
       <li v-for="stat in pokemon.stats" :key="stat.stat.name">
         <span class="stat-label">
-          {{ statLabels[stat.stat.name] || formatStatLabel(stat.stat.name) }}:
+          {{ formatStatLabel(stat.stat.name) }}:
         </span>
         <span class="stat-value">{{ stat.base_stat }}</span>
       </li>
@@ -75,23 +75,7 @@
         :aria-label="`Share ${pokemon.name}`"
         :title="shareTooltip"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="18" cy="5" r="3"></circle>
-          <circle cx="6" cy="12" r="3"></circle>
-          <circle cx="18" cy="19" r="3"></circle>
-          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-        </svg>
+        <ShareIcon :size="16" />
         Share
       </button>
     </div>
@@ -108,7 +92,9 @@
 import { defineProps, defineEmits, ref, computed } from 'vue';
 import placeholderImage from '@/assets/placeholder.png';
 import { useSharePokemon } from '@/composables/useSharePokemon';
-import { STAT_LABELS } from '@/constants/pokemon';
+import { useDateFormat } from '@/composables/useDateFormat';
+import { formatStatLabel } from '@/utils/pokemon';
+import ShareIcon from '@/components/icons/ShareIcon.vue';
 
 const props = defineProps({
   pokemon: { type: Object, required: true },
@@ -116,24 +102,13 @@ const props = defineProps({
 });
 const emit = defineEmits(['catch', 'release']);
 const { shareMessage, shareMessageClass, handleShare: shareAction } = useSharePokemon();
-const statLabels = STAT_LABELS;
+const { formatDate } = useDateFormat();
 const shareTooltip = computed(() =>
   props.isCaught ? 'Share this caught Pokémon!' : 'Share this Pokémon'
 );
-const formatStatLabel = label => label.charAt(0).toUpperCase() + label.slice(1);
 const handleCatch = () => emit('catch', props.pokemon);
 const handleRelease = () => emit('release', props.pokemon);
 const handleShare = async () => await shareAction(props.pokemon, props.isCaught);
-
-const formatDate = dateString => {
-  if (!dateString) return '';
-
-  return new Date(dateString).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  });
-};
 </script>
 
 <style scoped>

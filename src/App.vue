@@ -1,20 +1,24 @@
 <template>
   <div id="app">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <header class="app-header">
-      <nav class="nav">
+      <nav class="nav" aria-label="Main navigation">
         <router-link to="/" class="nav-link" active-class="active" exact>All Pokémon</router-link>
         <router-link to="/my-pokedex" class="nav-link" active-class="active"
           >My Pokédex</router-link
         >
       </nav>
     </header>
-    <main class="app-main">
+    <main id="main-content" class="app-main">
       <router-view />
     </main>
+    <NotificationContainer />
   </div>
 </template>
 
-<script setup></script>
+<script setup>
+import NotificationContainer from '@/components/NotificationContainer.vue';
+</script>
 
 <style scoped>
 #app {

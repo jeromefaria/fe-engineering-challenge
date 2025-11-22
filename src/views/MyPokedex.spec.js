@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import MyPokedex from './MyPokedex.vue';
@@ -11,7 +11,7 @@ vi.mock('@/utils/csv', () => ({
 }));
 
 function setupLocalStorageMock() {
-  let store = {};
+  const store = {};
 
   return {
     getItem: vi.fn(key => store[key] ?? null),
@@ -22,7 +22,8 @@ function setupLocalStorageMock() {
       delete store[key];
     }),
     clear: vi.fn(() => {
-      store = {};
+      // Clear all keys from the store object instead of reassigning
+      Object.keys(store).forEach(key => delete store[key]);
     }),
     _store: store
   };
@@ -64,9 +65,25 @@ describe('MyPokedex.vue', () => {
   let localStorageMock;
 
   beforeEach(() => {
+    // Reset all module mocks to ensure fresh state
+    vi.resetModules();
+
     localStorageMock = setupLocalStorageMock();
+    // Stub both global and globalThis to ensure storage utility picks it up
     vi.stubGlobal('localStorage', localStorageMock);
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: localStorageMock,
+      writable: true,
+      configurable: true
+    });
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    // Clean up localStorage and reset all state after each test
+    localStorage.clear();
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('renders caught Pokémon images, notes, placeholders, and stats properly', async () => {
@@ -110,18 +127,36 @@ describe('MyPokedex.vue', () => {
   });
 
   it('renders empty state when no Pokémon caught', async () => {
-    const pinia = createPinia();
+    // Create a completely fresh mock localStorage with no data
+    const freshStorageMock = setupLocalStorageMock();
+    vi.stubGlobal('localStorage', freshStorageMock);
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: freshStorageMock,
+      writable: true,
+      configurable: true
+    });
 
+    const pinia = createPinia();
     setActivePinia(pinia);
 
+    // Initialize store
     const store = usePokedexStore();
 
-    store.$patch({ caughtPokemon: {} });
+    // Force reset store state directly
+    store.$state.caughtPokemon = {};
+    store.$state.allPokemon = [];
+    store.$state.loading = false;
+    store.$state.error = null;
+
+    // Also clear localStorage to ensure consistency
+    localStorage.clear();
+
     vi.spyOn(store, 'uncatchPokemon');
     vi.spyOn(store, 'updateNotes');
 
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
 
+    // Wait for component to fully render
     await wrapper.vm.$nextTick();
 
     expect(wrapper.text()).toContain("You haven't caught any Pokémon yet.");

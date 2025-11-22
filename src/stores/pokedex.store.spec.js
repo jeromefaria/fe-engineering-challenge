@@ -5,7 +5,8 @@ import * as api from '@/api/pokemon.api';
 
 vi.mock('@/api/pokemon.api', () => ({
   fetchPokemonList: vi.fn(),
-  fetchPokemonDetails: vi.fn()
+  fetchPokemonDetails: vi.fn(),
+  retryWithBackoff: vi.fn(fn => fn())
 }));
 
 function setupLocalStorageMock() {
@@ -19,7 +20,7 @@ function setupLocalStorageMock() {
       delete store[key];
     }),
     clear: vi.fn(() => {
-      store = {};
+      Object.keys(store).forEach(key => delete store[key]);
     }),
     _store: store
   };

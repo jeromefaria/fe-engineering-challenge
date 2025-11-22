@@ -30,10 +30,12 @@ describe('pokemon.api', () => {
 
   it('fetches pokemon details successfully', async () => {
     const mockDetails = {
-      id: 1,
-      name: 'bulbasaur',
-      sprites: { front_default: 'sprite-url' },
-      types: [{ type: { name: 'grass' } }]
+      data: {
+        id: 1,
+        name: 'bulbasaur',
+        sprites: { front_default: 'sprite-url' },
+        types: [{ type: { name: 'grass' } }]
+      }
     };
 
     axios.get.mockResolvedValueOnce(mockDetails);

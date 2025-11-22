@@ -155,8 +155,8 @@ describe('ToolBar.vue', () => {
 
       expect(gridBtn.attributes('aria-pressed')).toBe('true');
       expect(tableBtn.attributes('aria-pressed')).toBe('false');
-      expect(gridBtn.attributes('title')).toBe('Grid view');
-      expect(tableBtn.attributes('title')).toBe('Table view');
+      expect(gridBtn.attributes('aria-label')).toBe('Switch to grid view');
+      expect(tableBtn.attributes('aria-label')).toBe('Switch to table view');
     });
 
     it('view toggle has correct role attribute', () => {

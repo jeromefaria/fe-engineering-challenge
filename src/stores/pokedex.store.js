@@ -1,51 +1,24 @@
 import { defineStore } from 'pinia';
-import { fetchPokemonList, fetchPokemonDetails } from '@/api/pokemon.api';
+import { fetchPokemonList, fetchPokemonDetails, retryWithBackoff } from '@/api/pokemon.api';
+import { createStorageHelper } from '@/utils/storage';
+import { STORAGE_KEYS, VIEW_MODES } from '@/constants/pokemon';
+import { getUserMessage, isNetworkError, logError } from '@/utils/errors';
 
-const LS_KEY_CAUGHT = 'mypokedex-caught';
-const LS_KEY_ALL = 'mypokedex-all';
-const LS_KEY_VIEW_MODE = 'mypokedex-view-mode';
-
-const saveCaughtToStorage = caughtObj =>
-  localStorage.setItem(LS_KEY_CAUGHT, JSON.stringify(caughtObj));
-const saveAllToStorage = allList => localStorage.setItem(LS_KEY_ALL, JSON.stringify(allList));
-const saveViewModeToStorage = viewMode => localStorage.setItem(LS_KEY_VIEW_MODE, viewMode);
-const loadCaughtFromStorage = () => {
-  try {
-    const saved = localStorage.getItem(LS_KEY_CAUGHT);
-    return saved ? JSON.parse(saved) : {};
-  } catch {
-    return {};
-  }
-};
-
-const loadAllFromStorage = () => {
-  try {
-    const saved = localStorage.getItem(LS_KEY_ALL);
-
-    return saved ? JSON.parse(saved) : [];
-  } catch {
-    return [];
-  }
-};
-
-const loadViewModeFromStorage = () => {
-  try {
-    const saved = localStorage.getItem(LS_KEY_VIEW_MODE);
-
-    return saved || 'grid';
-  } catch {
-    return 'grid';
-  }
-};
+// Create storage helpers with default values
+const caughtStorage = createStorageHelper(STORAGE_KEYS.CAUGHT, {});
+const allPokemonStorage = createStorageHelper(STORAGE_KEYS.ALL, []);
+const viewModeStorage = createStorageHelper(STORAGE_KEYS.VIEW_MODE, VIEW_MODES.GRID, false); // Don't JSON stringify view mode
 
 export const usePokedexStore = defineStore('pokedex', {
   state: () => ({
     // Initialise from localStorage if present
-    allPokemon: loadAllFromStorage(),
-    caughtPokemon: loadCaughtFromStorage(),
-    viewMode: loadViewModeFromStorage(),
+    allPokemon: allPokemonStorage.load(),
+    caughtPokemon: caughtStorage.load(),
+    viewMode: viewModeStorage.load(),
     loading: false,
-    error: null
+    error: null,
+    lastFetchError: null,
+    isOffline: false
   }),
   getters: {
     caughtPokemonList: state => Object.values(state.caughtPokemon),
@@ -53,44 +26,69 @@ export const usePokedexStore = defineStore('pokedex', {
     caughtCount: state => Object.keys(state.caughtPokemon).length
   },
   actions: {
-    async fetchAllPokemon() {
+    async fetchAllPokemon(forceRefresh = false) {
       this.loading = true;
       this.error = null;
+      this.lastFetchError = null;
+      this.isOffline = false;
+
       try {
         // First try to load from local storage
-        const localAll = loadAllFromStorage();
+        const localAll = allPokemonStorage.load();
 
+        if (localAll.length > 0 && !forceRefresh) {
+          this.allPokemon = localAll;
+          this.loading = false;
+          return;
+        }
+
+        // Fetch from API with retry logic for network errors
+        const list = await retryWithBackoff(() => fetchPokemonList());
+
+        const detailedList = await Promise.all(
+          list.map(p => retryWithBackoff(() => fetchPokemonDetails(p.name)))
+        );
+
+        this.allPokemon = detailedList.map(p => ({
+          id: p.id,
+          name: p.name,
+          sprites: p.sprites,
+          types: p.types,
+          height: p.height,
+          weight: p.weight,
+          stats: p.stats,
+          caughtAt: this.caughtPokemon[p.name]?.caughtAt || null,
+          notes: this.caughtPokemon[p.name]?.notes || ''
+        }));
+
+        allPokemonStorage.save(this.allPokemon);
+      } catch (e) {
+        logError(e, 'fetchAllPokemon');
+
+        // Store user-friendly error message
+        this.error = getUserMessage(e);
+        this.lastFetchError = e;
+
+        // Check if it's a network error
+        if (isNetworkError(e)) {
+          this.isOffline = true;
+        }
+
+        // If we have cached data, use it instead of showing empty state
+        const localAll = allPokemonStorage.load();
         if (localAll.length > 0) {
           this.allPokemon = localAll;
         } else {
-          // Fetch from API if local cache is empty
-          const list = await fetchPokemonList();
-          const detailedList = await Promise.all(list.map(p => fetchPokemonDetails(p.name)));
-
-          this.allPokemon = detailedList.map(p => ({
-            id: p.id,
-            name: p.name,
-            sprites: p.sprites,
-            types: p.types,
-            height: p.height,
-            weight: p.weight,
-            stats: p.stats,
-            caughtAt: this.caughtPokemon[p.name]?.caughtAt || null,
-            notes: this.caughtPokemon[p.name]?.notes || ''
-          }));
-          saveAllToStorage(this.allPokemon);
+          this.allPokemon = [];
         }
-      } catch (e) {
-        this.error = e.message || 'Unknown error';
-        this.allPokemon = [];
-        saveAllToStorage([]);
       } finally {
         this.loading = false;
       }
     },
     async catchPokemon(pokemon) {
       try {
-        const details = await fetchPokemonDetails(pokemon.name);
+        // Try to fetch full details with retry
+        const details = await retryWithBackoff(() => fetchPokemonDetails(pokemon.name));
 
         this.caughtPokemon[pokemon.name] = {
           id: details.id,
@@ -103,40 +101,42 @@ export const usePokedexStore = defineStore('pokedex', {
           stats: details.stats,
           notes: ''
         };
-      } catch {
+      } catch (error) {
+        logError(error, `catchPokemon(${pokemon.name})`);
+
+        // If API fails, still catch the Pokémon with basic data
         this.caughtPokemon[pokemon.name] = {
-          id: null,
+          id: pokemon.id || null,
           name: pokemon.name,
           caughtAt: new Date().toISOString(),
-          sprites: null,
-          types: [],
-          height: null,
-          weight: null,
-          stats: [],
+          sprites: pokemon.sprites || null,
+          types: pokemon.types || [],
+          height: pokemon.height || null,
+          weight: pokemon.weight || null,
+          stats: pokemon.stats || [],
           notes: ''
         };
       }
-      saveCaughtToStorage(this.caughtPokemon);
-      // Optionally update 'allPokemon' caughtAt/notes if needed
+      caughtStorage.save(this.caughtPokemon);
     },
     uncatchPokemon(name) {
       delete this.caughtPokemon[name];
-      saveCaughtToStorage(this.caughtPokemon);
+      caughtStorage.save(this.caughtPokemon);
     },
     updateNotes(name, notes) {
       if (this.caughtPokemon[name]) {
         this.caughtPokemon[name].notes = notes;
-        saveCaughtToStorage(this.caughtPokemon);
+        caughtStorage.save(this.caughtPokemon);
       }
     },
     setViewMode(mode) {
       this.viewMode = mode;
-      saveViewModeToStorage(mode);
+      viewModeStorage.save(mode);
     },
     // Optional: Manual sync to localStorage for edge cases
     saveAllState() {
-      saveCaughtToStorage(this.caughtPokemon);
-      saveAllToStorage(this.allPokemon);
+      caughtStorage.save(this.caughtPokemon);
+      allPokemonStorage.save(this.allPokemon);
     }
   }
 });

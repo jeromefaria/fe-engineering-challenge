@@ -1,5 +1,6 @@
 <template>
   <section>
+    <h1 class="sr-only">All Pokemon</h1>
     <ToolBar
       v-model="searchTerm"
       searchPlaceholder="Filter by name…"
@@ -7,23 +8,35 @@
       :currentView="viewMode"
       @view-change="handleViewChange"
     >
-      <select v-model="filterType" class="toolbar-select" data-test="filter-type">
+      <label for="filter-type" class="sr-only">Filter by type</label>
+      <select id="filter-type" v-model="filterType" class="toolbar-select" data-test="filter-type">
         <option value="">All types</option>
         <option v-for="t in allTypes" :key="t" :value="t">{{ t }}</option>
       </select>
-      <select v-model="sortKey" class="toolbar-select" data-test="sort-key">
+      <label for="sort-key" class="sr-only">Sort by</label>
+      <select id="sort-key" v-model="sortKey" class="toolbar-select" data-test="sort-key">
         <option value="name">Name</option>
         <option value="height">Height</option>
         <option value="weight">Weight</option>
         <option value="caughtAt">Caught At</option>
       </select>
-      <select v-model="sortOrder" class="toolbar-select" data-test="sort-order">
+      <label for="sort-order" class="sr-only">Sort order</label>
+      <select id="sort-order" v-model="sortOrder" class="toolbar-select" data-test="sort-order">
         <option value="asc">Asc</option>
         <option value="desc">Desc</option>
       </select>
     </ToolBar>
-    <div v-if="error" class="error-message">{{ error }}</div>
-    <div v-else-if="filteredAndSortedPokemon.length === 0" class="empty">No Pokémon found.</div>
+    <div v-if="store.error && !store.isOffline" class="error-message" role="alert">
+      {{ store.error }}
+      <button @click="retryFetch" type="button" class="retry-button" aria-label="Retry loading Pokemon data">Retry</button>
+    </div>
+    <div v-else-if="store.isOffline && allPokemon.length > 0" class="warning-message" role="alert">
+      You're offline. Showing cached data.
+      <button @click="retryFetch" type="button" class="retry-button" aria-label="Retry connection to Pokemon API">Retry Connection</button>
+    </div>
+    <div v-else-if="filteredAndSortedPokemon.length === 0 && !store.loading" class="empty">
+      No Pokémon found.
+    </div>
     <template v-else>
       <div v-if="viewMode === 'grid'" class="cards">
         <PokemonCard
@@ -48,13 +61,17 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import ToolBar from '@/components/ToolBar.vue';
 import PokemonCard from '@/components/PokemonCard.vue';
 import PokemonTable from '@/components/PokemonTable.vue';
 import { usePokedexStore } from '@/stores/pokedex.store';
+import { usePokemonFilter } from '@/composables/usePokemonFilter';
+import { useNotification } from '@/composables/useNotification';
 
 const store = usePokedexStore();
+const { showError, showSuccess, showInfo } = useNotification();
+
 const error = ref('');
 const searchTerm = ref('');
 const filterType = ref('');
@@ -69,46 +86,49 @@ const allTypes = computed(() =>
 
 const handleViewChange = mode => store.setViewMode(mode);
 
-const filteredAndSortedPokemon = computed(() => {
-  let list = allPokemon.value;
+const { filteredAndSortedPokemon } = usePokemonFilter(
+  allPokemon,
+  searchTerm,
+  filterType,
+  sortKey,
+  sortOrder
+);
 
-  // Normalize and filter by search term if provided
-  const normalizedSearch = searchTerm.value?.trim().toLowerCase();
-  if (normalizedSearch) {
-    list = list.filter(
-      pokemon =>
-        typeof pokemon.name === 'string' && pokemon.name.toLowerCase().includes(normalizedSearch)
-    );
-  }
-
-  // Filter by type if filterType is set
-  if (filterType.value) {
-    list = list.filter(
-      pokemon =>
-        Array.isArray(pokemon.types) &&
-        pokemon.types.some(typeObj => typeObj?.type?.name === filterType.value)
-    );
-  }
-
-  // Sorting helper: maps sort keys to functions
-  const sortFunctions = {
-    name: (a, b) =>
-      sortOrder.value === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
-    height: (a, b) => (sortOrder.value === 'asc' ? a.height - b.height : b.height - a.height),
-    weight: (a, b) => (sortOrder.value === 'asc' ? a.weight - b.weight : b.weight - a.weight),
-    caughtAt: (a, b) => {
-      const aTime = a.caughtAt ? new Date(a.caughtAt).getTime() : 0;
-      const bTime = b.caughtAt ? new Date(b.caughtAt).getTime() : 0;
-      return sortOrder.value === 'asc' ? aTime - bTime : bTime - aTime;
+// Watch for store errors and show notifications
+watch(
+  () => store.error,
+  newError => {
+    if (newError) {
+      if (store.isOffline && allPokemon.value.length > 0) {
+        showInfo('Showing cached data. ' + newError);
+      } else {
+        showError(newError);
+      }
     }
-  };
-
-  // Sort list if valid sort key is present
-  if (sortFunctions[sortKey.value]) {
-    // Clone first to avoid mutating original array
-    list = list.slice().sort(sortFunctions[sortKey.value]);
   }
+);
 
-  return list;
+// Show success when catching Pokemon
+const originalCatchPokemon = store.catchPokemon;
+store.catchPokemon = async pokemon => {
+  await originalCatchPokemon.call(store, pokemon);
+  showSuccess(`${pokemon.name} caught successfully!`);
+};
+
+// Retry fetching data
+const retryFetch = async () => {
+  try {
+    await store.fetchAllPokemon(true); // Force refresh
+    showSuccess('Data loaded successfully!');
+  } catch (err) {
+    // Error is already handled by the store
+  }
+};
+
+onMounted(() => {
+  // Show info if using cached data
+  if (allPokemon.value.length > 0 && !store.loading) {
+    showInfo('Loaded Pokémon from cache', 2000);
+  }
 });
 </script>

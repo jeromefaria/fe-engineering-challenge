@@ -466,12 +466,14 @@ describe('PokemonTable', () => {
       expect(catchButton.attributes('aria-label')).toBe('Catch bulbasaur');
     });
 
-    it('sets table role attribute', () => {
+    it('has accessible table with caption', () => {
       const options = { props: { pokemonList: mockPokemonList, isCaught: false } };
       const wrapper = mount(PokemonTable, options);
       const table = wrapper.find('.pokemon-table');
+      const caption = table.find('caption');
 
-      expect(table.attributes('role')).toBe('table');
+      expect(caption.exists()).toBe(true);
+      expect(caption.classes()).toContain('sr-only');
     });
   });
 

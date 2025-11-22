@@ -40,7 +40,7 @@
   /* Text */
   --color-text: #1a202c;
   --color-text-secondary: #4a5568;
-  --color-text-muted: #718096;
+  --color-text-muted: #5a6c7d;
   --color-text-inverse: #ffffff;
 
   /* Semantic Colors */
@@ -195,6 +195,84 @@ body {
 
 #app {
   min-height: 100vh;
+}
+
+/* ===== Accessibility Utilities ===== */
+
+/* Screen Reader Only - Hides content visually but keeps it accessible to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Skip Link - Appears on focus for keyboard navigation */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-decoration: none;
+  z-index: 100;
+  border-radius: 0 0 var(--radius-md) 0;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: 3px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Focus Visible - Modern focus indicators for all interactive elements */
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Specific focus for cards and interactive elements */
+.pokemon-card:focus-visible,
+.toolbar-input:focus-visible,
+.toolbar-select:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(59, 76, 202, 0.1);
+}
+
+/* Reduced Motion - Respect user preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== Buttons ===== */
@@ -774,7 +852,7 @@ body {
 /* Small Mobile (up to 480px) */
 @media (max-width: 480px) {
   body {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .toolbar,

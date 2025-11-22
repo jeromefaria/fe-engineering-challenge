@@ -36,3 +36,19 @@ export const POKEMON_CARD = {
   IMAGE_SIZE: '96px',
   BORDER_RADIUS: '10px'
 };
+
+export const VIEW_MODES = {
+  GRID: 'grid',
+  TABLE: 'table'
+};
+
+export const API_CONFIG = {
+  POKEMON_LIMIT: 49, // Number of Pokémon to fetch from API
+  DEFAULT_OFFSET: 0
+};
+
+export const STORAGE_KEYS = {
+  CAUGHT: 'mypokedex-caught',
+  ALL: 'mypokedex-all',
+  VIEW_MODE: 'mypokedex-view-mode'
+};
