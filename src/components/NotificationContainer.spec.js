@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for NotificationContainer Component
- * Tests notification display and dismissal
- */
-
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';

@@ -1,5 +1,5 @@
 /**
- * 📦 Offline Queue Utility
+ * Offline Queue Utility
  * Manages a queue of failed operations to retry when connection is restored
  *
  * @module utils/offlineQueue
@@ -7,6 +7,8 @@
 
 import { createStorageHelper } from './storage';
 import { logError } from './errors';
+import { logger } from './logger';
+import { TIMINGS } from '@/constants/pokemon';
 
 const QUEUE_KEY = 'mypokedex-offline-queue';
 const queueStorage = createStorageHelper(QUEUE_KEY, []);
@@ -39,7 +41,7 @@ class OfflineQueue {
    */
   add(type, payload, maxRetries = 3) {
     const item = {
-      id: `${type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
       type,
       payload,
       timestamp: Date.now(),
@@ -51,48 +53,35 @@ class OfflineQueue {
     this.save();
     this.notifyListeners();
 
-    console.log(`[OfflineQueue] Added ${type} operation to queue`, item);
+    logger.debug(`Added ${type} operation to queue`, 'OfflineQueue', item);
+
     return item.id;
   }
 
-  /**
-   * Remove an item from the queue
-   * @param {string} id - Queue item ID
-   */
   remove(id) {
     const index = this.queue.findIndex(item => item.id === id);
-    if (index !== -1) {
-      const removed = this.queue.splice(index, 1)[0];
-      this.save();
-      this.notifyListeners();
-      console.log('[OfflineQueue] Removed item from queue', removed);
-    }
+    if (index === -1) return;
+
+    const removed = this.queue[index];
+    this.queue = [...this.queue.slice(0, index), ...this.queue.slice(index + 1)];
+    this.save();
+    this.notifyListeners();
+    logger.debug('Removed item from queue', 'OfflineQueue', removed);
   }
 
-  /**
-   * Get all queued items
-   * @returns {Array} Queue items
-   */
   getAll() {
     return [...this.queue];
   }
 
-  /**
-   * Get queue size
-   * @returns {number} Number of items in queue
-   */
   size() {
     return this.queue.length;
   }
 
-  /**
-   * Clear the entire queue
-   */
   clear() {
     this.queue = [];
     this.save();
     this.notifyListeners();
-    console.log('[OfflineQueue] Cleared queue');
+    logger.debug('Cleared queue', 'OfflineQueue');
   }
 
   /**
@@ -102,19 +91,21 @@ class OfflineQueue {
    */
   async process(handlers) {
     if (this.processing) {
-      console.warn('[OfflineQueue] Already processing queue');
+      logger.warn('Already processing queue', 'OfflineQueue');
+
       return { success: 0, failed: 0, skipped: this.queue.length };
     }
 
     if (this.queue.length === 0) {
-      console.log('[OfflineQueue] Queue is empty');
+      logger.debug('Queue is empty', 'OfflineQueue');
+
       return { success: 0, failed: 0, skipped: 0 };
     }
 
     this.processing = true;
     const results = { success: 0, failed: 0, skipped: 0 };
 
-    console.log(`[OfflineQueue] Processing ${this.queue.length} queued operations`);
+    logger.info(`Processing ${this.queue.length} queued operations`, 'OfflineQueue');
 
     // Process items one at a time to avoid overwhelming the server
     const itemsToProcess = [...this.queue];
@@ -123,64 +114,56 @@ class OfflineQueue {
       const handler = handlers[item.type];
 
       if (!handler) {
-        console.warn(`[OfflineQueue] No handler for type: ${item.type}`);
+        logger.warn(`No handler for type: ${item.type}`, 'OfflineQueue');
         results.skipped++;
         continue;
       }
 
       try {
-        console.log(`[OfflineQueue] Processing ${item.type}`, item.payload);
+        logger.debug(`Processing ${item.type}`, 'OfflineQueue', item.payload);
         await handler(item.payload);
         this.remove(item.id);
         results.success++;
-        console.log(`[OfflineQueue] Successfully processed ${item.type}`);
+        logger.debug(`Successfully processed ${item.type}`, 'OfflineQueue');
       } catch (error) {
         logError(error, `offlineQueue.process(${item.type})`);
 
-        // Increment retry count
         const queueItem = this.queue.find(q => q.id === item.id);
-        if (queueItem) {
-          queueItem.retries++;
+        if (!queueItem) continue;
 
-          if (queueItem.retries >= queueItem.maxRetries) {
-            console.error(
-              `[OfflineQueue] Max retries reached for ${item.type}, removing from queue`
-            );
-            this.remove(item.id);
-            results.failed++;
-          } else {
-            console.warn(
-              `[OfflineQueue] Retry ${queueItem.retries}/${queueItem.maxRetries} for ${item.type}`
-            );
-            this.save();
-          }
+        queueItem.retries++;
+
+        if (queueItem.retries >= queueItem.maxRetries) {
+          logger.warn(`Max retries reached for ${item.type}, removing from queue`, 'OfflineQueue');
+          this.remove(item.id);
+          results.failed++;
+        } else {
+          logger.info(
+            `Retry ${queueItem.retries}/${queueItem.maxRetries} for ${item.type}`,
+            'OfflineQueue'
+          );
+          this.save();
         }
       }
 
-      // Small delay between operations
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Small delay between operations to avoid overwhelming the server
+      await new Promise(resolve => setTimeout(resolve, TIMINGS.QUEUE_ITEM_DELAY));
     }
 
     this.processing = false;
     this.notifyListeners();
 
-    console.log('[OfflineQueue] Processing complete', results);
+    logger.info('Processing complete', 'OfflineQueue', results);
+
     return results;
   }
 
-  /**
-   * Subscribe to queue changes
-   * @param {Function} callback - Called when queue changes
-   * @returns {Function} Unsubscribe function
-   */
   subscribe(callback) {
     this.listeners.add(callback);
+
     return () => this.listeners.delete(callback);
   }
 
-  /**
-   * Notify all listeners of queue changes
-   */
   notifyListeners() {
     const state = {
       size: this.queue.length,
@@ -188,38 +171,27 @@ class OfflineQueue {
       processing: this.processing
     };
 
-    this.listeners.forEach(listener => {
+    for (const listener of this.listeners) {
       try {
         listener(state);
       } catch (error) {
         logError(error, 'offlineQueue.notifyListeners');
       }
-    });
+    }
   }
 
-  /**
-   * Save queue to localStorage
-   */
   save() {
     queueStorage.save(this.queue);
   }
 }
 
-// Singleton instance
 export const offlineQueue = new OfflineQueue();
-
-/**
- * Composable for using the offline queue in components
- * @returns {Object} Offline queue methods
- */
-export const useOfflineQueue = () => {
-  return {
-    add: (type, payload, maxRetries) => offlineQueue.add(type, payload, maxRetries),
-    remove: id => offlineQueue.remove(id),
-    getAll: () => offlineQueue.getAll(),
-    size: () => offlineQueue.size(),
-    clear: () => offlineQueue.clear(),
-    process: handlers => offlineQueue.process(handlers),
-    subscribe: callback => offlineQueue.subscribe(callback)
-  };
-};
+export const useOfflineQueue = () => ({
+  add: (type, payload, maxRetries) => offlineQueue.add(type, payload, maxRetries),
+  remove: id => offlineQueue.remove(id),
+  getAll: () => offlineQueue.getAll(),
+  size: () => offlineQueue.size(),
+  clear: () => offlineQueue.clear(),
+  process: handlers => offlineQueue.process(handlers),
+  subscribe: callback => offlineQueue.subscribe(callback)
+});

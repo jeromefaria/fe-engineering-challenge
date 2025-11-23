@@ -1,8 +1,3 @@
-/**
- * 🧪 Network Status Composable Tests
- * Tests for network connectivity monitoring
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { defineComponent } from 'vue';
 import { mount } from '@vue/test-utils';
@@ -13,10 +8,8 @@ describe('useNetworkStatus.js - Network Status Composable', () => {
   let mockConnection;
 
   beforeEach(() => {
-    // Save original navigator
     originalNavigator = global.navigator;
 
-    // Create mock connection object
     mockConnection = {
       type: 'wifi',
       effectiveType: '4g',
@@ -26,7 +19,6 @@ describe('useNetworkStatus.js - Network Status Composable', () => {
       removeEventListener: vi.fn()
     };
 
-    // Mock navigator
     Object.defineProperty(global, 'navigator', {
       value: {
         onLine: true,
@@ -36,11 +28,9 @@ describe('useNetworkStatus.js - Network Status Composable', () => {
       configurable: true
     });
 
-    // Mock window event listeners
     global.window.addEventListener = vi.fn();
     global.window.removeEventListener = vi.fn();
 
-    // Mock fetch
     global.fetch = vi.fn();
   });
 
@@ -49,7 +39,6 @@ describe('useNetworkStatus.js - Network Status Composable', () => {
     global.navigator = originalNavigator;
   });
 
-  // Helper function to test composable within component context
   function mountWithComposable() {
     let result;
     const TestComponent = defineComponent({
@@ -145,7 +134,6 @@ describe('useNetworkStatus.js - Network Status Composable', () => {
 
       mountWithComposable();
 
-      // Should not throw and should not call addEventListener on undefined
       expect(window.addEventListener).toHaveBeenCalled();
     });
   });

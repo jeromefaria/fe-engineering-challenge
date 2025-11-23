@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import PokemonCard from './PokemonCard.vue';
 import * as shareModule from '@/utils/share';
 
-const mockPokemon = {
+const createMockPokemon = (overrides = {}) => ({
   id: 1,
   name: 'bulbasaur',
   height: 7,
@@ -17,7 +17,18 @@ const mockPokemon = {
     { stat: { name: 'attack' }, base_stat: 49 },
     { stat: { name: 'defense' }, base_stat: 49 },
     { stat: { name: 'speed' }, base_stat: 45 }
-  ]
+  ],
+  ...overrides
+});
+
+const mockPokemon = createMockPokemon();
+
+const mountPokemonCard = (props = {}, options = {}) => {
+  const defaultProps = { pokemon: mockPokemon, isCaught: false };
+  return mount(PokemonCard, {
+    props: { ...defaultProps, ...props },
+    ...options
+  });
 };
 
 describe('PokemonCard', () => {
@@ -32,25 +43,22 @@ describe('PokemonCard', () => {
   });
 
   describe('Rendering', () => {
-    it('renders pokemon name correctly', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should render pokemon name correctly', () => {
+      const wrapper = mountPokemonCard();
 
       expect(wrapper.find('.pokemon-card__name').text()).toBe('bulbasaur');
     });
 
-    it('renders pokemon image with correct src', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should render pokemon image with correct src and alt text', () => {
+      const wrapper = mountPokemonCard();
       const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('src')).toBe('https://example.com/bulbasaur.png');
       expect(img.attributes('alt')).toBe('bulbasaur sprite');
     });
 
-    it('renders pokemon details correctly', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should render pokemon physical details', () => {
+      const wrapper = mountPokemonCard();
       const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('Height: 7');
@@ -60,9 +68,8 @@ describe('PokemonCard', () => {
       expect(details).toContain('poison');
     });
 
-    it('renders stats correctly', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should render all pokemon stats', () => {
+      const wrapper = mountPokemonCard();
       const stats = wrapper.findAll('.stat-list li');
 
       expect(stats).toHaveLength(4);
@@ -72,19 +79,17 @@ describe('PokemonCard', () => {
       expect(stats[3].text()).toBe('Speed: 45');
     });
 
-    it('uses placeholder image when sprite is missing', () => {
-      const pokemonNoSprite = { ...mockPokemon, sprites: null };
-      const options = { props: { pokemon: pokemonNoSprite, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should use placeholder image when sprite is missing', () => {
+      const pokemon = createMockPokemon({ sprites: null });
+      const wrapper = mountPokemonCard({ pokemon });
       const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('src')).toContain('placeholder');
     });
 
-    it('renders caughtAt field when present', () => {
-      const pokemonWithCaughtAt = { ...mockPokemon, caughtAt: '2025-11-22T15:00:00.000Z' };
-      const options = { props: { pokemon: pokemonWithCaughtAt, isCaught: true } };
-      const wrapper = mount(PokemonCard, options);
+    it('should render caughtAt timestamp when pokemon is caught', () => {
+      const pokemon = createMockPokemon({ caughtAt: '2025-11-22T15:00:00.000Z' });
+      const wrapper = mountPokemonCard({ pokemon, isCaught: true });
 
       expect(wrapper.find('.pokemon-card__caught-at').exists()).toBe(true);
       expect(wrapper.find('.pokemon-card__caught-at').text()).toContain('Caught At:');
@@ -93,25 +98,22 @@ describe('PokemonCard', () => {
   });
 
   describe('Button Interactions', () => {
-    it('shows "Catch" button when pokemon is not caught', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should show catch button when pokemon is not caught', () => {
+      const wrapper = mountPokemonCard({ isCaught: false });
 
       expect(wrapper.find('[data-test="catch-btn"]').exists()).toBe(true);
       expect(wrapper.find('[data-test="release-btn"]').exists()).toBe(false);
     });
 
-    it('shows "Release" button when pokemon is caught', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapper = mount(PokemonCard, options);
+    it('should show release button when pokemon is caught', () => {
+      const wrapper = mountPokemonCard({ isCaught: true });
 
       expect(wrapper.find('[data-test="catch-btn"]').exists()).toBe(false);
       expect(wrapper.find('[data-test="release-btn"]').exists()).toBe(true);
     });
 
-    it('emits "catch" event when catch button is clicked', async () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should emit catch event with pokemon data when catch button clicked', async () => {
+      const wrapper = mountPokemonCard({ isCaught: false });
 
       await wrapper.find('[data-test="catch-btn"]').trigger('click');
 
@@ -119,9 +121,8 @@ describe('PokemonCard', () => {
       expect(wrapper.emitted('catch')[0][0]).toEqual(mockPokemon);
     });
 
-    it('emits "release" event when release button is clicked', async () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapper = mount(PokemonCard, options);
+    it('should emit release event with pokemon data when release button clicked', async () => {
+      const wrapper = mountPokemonCard({ isCaught: true });
 
       await wrapper.find('[data-test="release-btn"]').trigger('click');
 
@@ -129,25 +130,19 @@ describe('PokemonCard', () => {
       expect(wrapper.emitted('release')[0][0]).toEqual(mockPokemon);
     });
 
-    it('always shows share button regardless of caught status', () => {
-      const optionsNotCaught = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapperNotCaught = mount(PokemonCard, optionsNotCaught);
+    it('should always show share button regardless of caught status', () => {
+      const wrapperNotCaught = mountPokemonCard({ isCaught: false });
+      const wrapperCaught = mountPokemonCard({ isCaught: true });
 
       expect(wrapperNotCaught.find('[data-test="share-btn"]').exists()).toBe(true);
-
-      const optionsCaught = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapperCaught = mount(PokemonCard, optionsCaught);
-
       expect(wrapperCaught.find('[data-test="share-btn"]').exists()).toBe(true);
     });
   });
 
   describe('Share Functionality', () => {
-    it('calls sharePokemon when share button is clicked', async () => {
+    it('should call sharePokemon with correct arguments when share button clicked', async () => {
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard({ isCaught: false });
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
@@ -155,11 +150,9 @@ describe('PokemonCard', () => {
       expect(sharePokemonSpy).toHaveBeenCalledWith(mockPokemon, false);
     });
 
-    it('passes caught status to share function when pokemon is caught', async () => {
+    it('should pass caught status to share function when pokemon is caught', async () => {
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard({ isCaught: true });
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
@@ -167,108 +160,88 @@ describe('PokemonCard', () => {
       expect(sharePokemonSpy).toHaveBeenCalledWith(mockPokemon, true);
     });
 
-    it('displays success message when native share succeeds', async () => {
+    it('should display success message when native share succeeds', async () => {
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
 
       const message = wrapper.find('.share-message');
-
       expect(message.exists()).toBe(true);
       expect(message.text()).toBe('Shared successfully!');
       expect(message.classes()).toContain('success');
     });
 
-    it('displays success message when clipboard share succeeds', async () => {
+    it('should display success message when clipboard share succeeds', async () => {
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'clipboard' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
 
       const message = wrapper.find('.share-message');
-
       expect(message.exists()).toBe(true);
       expect(message.text()).toBe('Copied to clipboard!');
       expect(message.classes()).toContain('success');
     });
 
-    it('displays error message when share fails', async () => {
+    it('should display error message when share fails', async () => {
       sharePokemonSpy.mockResolvedValue({
         success: false,
         error: 'Failed to copy to clipboard'
       });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
 
       const message = wrapper.find('.share-message');
-
       expect(message.exists()).toBe(true);
       expect(message.text()).toBe('Failed to copy to clipboard');
       expect(message.classes()).toContain('error');
     });
 
-    it('displays error message when share is cancelled', async () => {
+    it('should display error message when share is cancelled', async () => {
       sharePokemonSpy.mockResolvedValue({
         success: false,
         error: 'Share cancelled'
       });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
 
       const message = wrapper.find('.share-message');
-
       expect(message.exists()).toBe(true);
       expect(message.text()).toBe('Share cancelled');
       expect(message.classes()).toContain('error');
     });
 
-    it('handles unexpected errors gracefully', async () => {
+    it('should handle unexpected errors gracefully', async () => {
       sharePokemonSpy.mockRejectedValue(new Error('Unexpected error'));
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
 
       const message = wrapper.find('.share-message');
-
       expect(message.exists()).toBe(true);
       expect(message.text()).toBe('Failed to share');
       expect(message.classes()).toContain('error');
     });
 
-    it('hides share message after timeout', async () => {
+    it('should hide share message after timeout', async () => {
       vi.useFakeTimers();
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
 
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
-
       expect(wrapper.find('.share-message').exists()).toBe(true);
 
       vi.advanceTimersByTime(3000);
-
       await wrapper.vm.$nextTick();
-
       expect(wrapper.find('.share-message').exists()).toBe(false);
 
       vi.useRealTimers();
@@ -276,9 +249,8 @@ describe('PokemonCard', () => {
   });
 
   describe('Accessibility', () => {
-    it('has proper ARIA labels for card', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should have proper ARIA labels and role for card element', () => {
+      const wrapper = mountPokemonCard();
       const card = wrapper.find('.pokemon-card');
 
       expect(card.attributes('aria-label')).toBe('Pokemon card for bulbasaur');
@@ -286,57 +258,48 @@ describe('PokemonCard', () => {
       expect(card.attributes('tabindex')).toBe('0');
     });
 
-    it('has proper ARIA labels for catch button', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should have descriptive ARIA label for catch button', () => {
+      const wrapper = mountPokemonCard({ isCaught: false });
       const button = wrapper.find('[data-test="catch-btn"]');
 
       expect(button.attributes('aria-label')).toBe('Catch bulbasaur');
     });
 
-    it('has proper ARIA labels for release button', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapper = mount(PokemonCard, options);
+    it('should have descriptive ARIA label for release button', () => {
+      const wrapper = mountPokemonCard({ isCaught: true });
       const button = wrapper.find('[data-test="release-btn"]');
 
       expect(button.attributes('aria-label')).toBe('Release bulbasaur');
     });
 
-    it('has proper ARIA labels for share button', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should have descriptive ARIA label for share button', () => {
+      const wrapper = mountPokemonCard();
       const button = wrapper.find('[data-test="share-btn"]');
 
       expect(button.attributes('aria-label')).toBe('Share bulbasaur');
     });
 
-    it('has contextual tooltip for share button based on caught status', () => {
-      const optionsNotCaught = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapperNotCaught = mount(PokemonCard, optionsNotCaught);
+    it('should have contextual tooltip for share button based on caught status', () => {
+      const wrapperNotCaught = mountPokemonCard({ isCaught: false });
+      const wrapperCaught = mountPokemonCard({ isCaught: true });
 
       expect(wrapperNotCaught.find('[data-test="share-btn"]').attributes('title')).toBe(
         'Share this Pokémon'
       );
-
-      const optionsCaught = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapperCaught = mount(PokemonCard, optionsCaught);
-
       expect(wrapperCaught.find('[data-test="share-btn"]').attributes('title')).toBe(
         'Share this caught Pokémon!'
       );
     });
 
-    it('has proper alt text for image', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should have proper alt text for pokemon image', () => {
+      const wrapper = mountPokemonCard();
       const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('alt')).toBe('bulbasaur sprite');
     });
 
-    it('uses lazy loading for images', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should use lazy loading for pokemon images', () => {
+      const wrapper = mountPokemonCard();
       const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('loading')).toBe('lazy');
@@ -344,72 +307,63 @@ describe('PokemonCard', () => {
   });
 
   describe('Edge Cases', () => {
-    it('handles pokemon with no stats gracefully', () => {
-      const pokemonNoStats = { ...mockPokemon, stats: null };
-      const options = { props: { pokemon: pokemonNoStats, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle pokemon with no stats gracefully', () => {
+      const pokemon = createMockPokemon({ stats: null });
+      const wrapper = mountPokemonCard({ pokemon });
 
       expect(wrapper.find('.stat-list').exists()).toBe(false);
     });
 
-    it('handles pokemon with empty stats array', () => {
-      const pokemonEmptyStats = { ...mockPokemon, stats: [] };
-      const options = { props: { pokemon: pokemonEmptyStats, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle pokemon with empty stats array', () => {
+      const pokemon = createMockPokemon({ stats: [] });
+      const wrapper = mountPokemonCard({ pokemon });
 
       expect(wrapper.find('.stat-list').exists()).toBe(false);
     });
 
-    it('handles pokemon with no types gracefully', () => {
-      const pokemonNoTypes = { ...mockPokemon, types: null };
-      const options = { props: { pokemon: pokemonNoTypes, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle pokemon with no types gracefully', () => {
+      const pokemon = createMockPokemon({ types: null });
+      const wrapper = mountPokemonCard({ pokemon });
       const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('Types:');
       expect(details).toContain('Unknown');
     });
 
-    it('handles pokemon with empty types array', () => {
-      const pokemonEmptyTypes = { ...mockPokemon, types: [] };
-      const options = { props: { pokemon: pokemonEmptyTypes, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle pokemon with empty types array', () => {
+      const pokemon = createMockPokemon({ types: [] });
+      const wrapper = mountPokemonCard({ pokemon });
       const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('Types:');
     });
 
-    it('handles pokemon with single type', () => {
-      const pokemonSingleType = { ...mockPokemon, types: [{ type: { name: 'electric' } }] };
-      const options = { props: { pokemon: pokemonSingleType, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle pokemon with single type', () => {
+      const pokemon = createMockPokemon({ types: [{ type: { name: 'electric' } }] });
+      const wrapper = mountPokemonCard({ pokemon });
       const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('electric');
       expect(details).not.toContain(',');
     });
 
-    it('formats stat labels correctly for hyphenated names', () => {
-      const pokemonSpecialStats = {
-        ...mockPokemon,
+    it('should format stat labels correctly for hyphenated names', () => {
+      const pokemon = createMockPokemon({
         stats: [
           { stat: { name: 'special-attack' }, base_stat: 65 },
           { stat: { name: 'special-defense' }, base_stat: 65 }
         ]
-      };
-      const options = { props: { pokemon: pokemonSpecialStats, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      });
+      const wrapper = mountPokemonCard({ pokemon });
       const stats = wrapper.findAll('.stat-list li');
 
       expect(stats[0].text()).toContain('Special Attack');
       expect(stats[1].text()).toContain('Special Defense');
     });
 
-    it('handles rapid button clicks gracefully', async () => {
+    it('should handle rapid button clicks gracefully', async () => {
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
       const shareBtn = wrapper.find('[data-test="share-btn"]');
 
       await shareBtn.trigger('click');
@@ -421,66 +375,51 @@ describe('PokemonCard', () => {
       expect(wrapper.find('.share-message').exists()).toBe(true);
     });
 
-    it('handles share during transition gracefully', async () => {
+    it('should handle share action during message transition', async () => {
       vi.useFakeTimers();
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
+      const wrapper = mountPokemonCard();
 
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
-
-      // First share
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
-
       expect(wrapper.find('.share-message').text()).toBe('Shared successfully!');
 
-      // Fast-forward halfway through timeout
       vi.advanceTimersByTime(1500);
 
-      // Second share before first message disappears
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'clipboard' });
-
       await wrapper.find('[data-test="share-btn"]').trigger('click');
       await wrapper.vm.$nextTick();
 
-      // Should show new message
       expect(wrapper.find('.share-message').text()).toBe('Copied to clipboard!');
 
       vi.useRealTimers();
     });
 
-    it('handles missing pokemon name gracefully', () => {
-      const pokemonNoName = { ...mockPokemon, name: '' };
-      const options = { props: { pokemon: pokemonNoName, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle missing pokemon name', () => {
+      const pokemon = createMockPokemon({ name: '' });
+      const wrapper = mountPokemonCard({ pokemon });
 
       expect(wrapper.find('.pokemon-card__name').text()).toBe('');
     });
 
-    it('handles very long pokemon names', () => {
-      const pokemonLongName = {
-        ...mockPokemon,
-        name: 'verylongpokemonnamethatexceedsnormallength'
-      };
-      const options = { props: { pokemon: pokemonLongName, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should handle very long pokemon names', () => {
+      const pokemon = createMockPokemon({ name: 'verylongpokemonnamethatexceedsnormallength' });
+      const wrapper = mountPokemonCard({ pokemon });
 
       expect(wrapper.find('.pokemon-card__name').text()).toBe(
         'verylongpokemonnamethatexceedsnormallength'
       );
     });
 
-    it('handles pokemon with many types', () => {
-      const pokemonManyTypes = {
-        ...mockPokemon,
+    it('should handle pokemon with multiple types', () => {
+      const pokemon = createMockPokemon({
         types: [
           { type: { name: 'type1' } },
           { type: { name: 'type2' } },
           { type: { name: 'type3' } }
         ]
-      };
-      const options = { props: { pokemon: pokemonManyTypes, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      });
+      const wrapper = mountPokemonCard({ pokemon });
       const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('type1');
@@ -488,9 +427,8 @@ describe('PokemonCard', () => {
       expect(details).toContain('type3');
     });
 
-    it('handles pokemon with many stats', () => {
-      const pokemonManyStats = {
-        ...mockPokemon,
+    it('should handle pokemon with all six stats', () => {
+      const pokemon = createMockPokemon({
         stats: [
           { stat: { name: 'hp' }, base_stat: 45 },
           { stat: { name: 'attack' }, base_stat: 49 },
@@ -499,9 +437,8 @@ describe('PokemonCard', () => {
           { stat: { name: 'special-defense' }, base_stat: 65 },
           { stat: { name: 'speed' }, base_stat: 45 }
         ]
-      };
-      const options = { props: { pokemon: pokemonManyStats, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      });
+      const wrapper = mountPokemonCard({ pokemon });
       const stats = wrapper.findAll('.stat-list li');
 
       expect(stats).toHaveLength(6);
@@ -509,9 +446,8 @@ describe('PokemonCard', () => {
   });
 
   describe('Style and Layout', () => {
-    it('applies correct CSS classes', () => {
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+    it('should apply correct BEM CSS classes to card elements', () => {
+      const wrapper = mountPokemonCard();
 
       expect(wrapper.find('.pokemon-card').exists()).toBe(true);
       expect(wrapper.find('.pokemon-card__image').exists()).toBe(true);
@@ -520,25 +456,20 @@ describe('PokemonCard', () => {
       expect(wrapper.find('.button-group').exists()).toBe(true);
     });
 
-    it('applies correct button classes', () => {
-      const optionsNotCaught = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapperNotCaught = mount(PokemonCard, optionsNotCaught);
+    it('should apply correct button modifier classes based on caught status', () => {
+      const wrapperNotCaught = mountPokemonCard({ isCaught: false });
+      const wrapperCaught = mountPokemonCard({ isCaught: true });
 
       expect(wrapperNotCaught.find('.button--primary').exists()).toBe(true);
       expect(wrapperNotCaught.find('.button--share').exists()).toBe(true);
-
-      const optionsCaught = { props: { pokemon: mockPokemon, isCaught: true } };
-      const wrapperCaught = mount(PokemonCard, optionsCaught);
 
       expect(wrapperCaught.find('.button--secondary').exists()).toBe(true);
       expect(wrapperCaught.find('.button--share').exists()).toBe(true);
     });
 
-    it('applies fade transition to share message', () => {
+    it('should apply fade transition to share message', () => {
       sharePokemonSpy.mockResolvedValue({ success: true, method: 'native' });
-
-      const options = { props: { pokemon: mockPokemon, isCaught: false } };
-      const wrapper = mount(PokemonCard, options);
+      const wrapper = mountPokemonCard();
       const transition = wrapper.findComponent({ name: 'transition' });
 
       expect(transition.exists()).toBe(true);

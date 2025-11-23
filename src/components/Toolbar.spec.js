@@ -40,13 +40,10 @@ describe('ToolBar.vue', () => {
 
     await input.setValue('bulba');
 
-    // Should not have emitted yet
     expect(wrapper.emitted()['update:modelValue']).toBeUndefined();
 
-    // Fast-forward time
     vi.advanceTimersByTime(300);
 
-    // Now it should have emitted
     expect(wrapper.emitted()['update:modelValue'][0]).toEqual(['bulba']);
 
     vi.useRealTimers();
@@ -59,7 +56,6 @@ describe('ToolBar.vue', () => {
 
     expect(input.element.value).toBe('ivysaur');
 
-    // Simulate parent update
     await wrapper.setProps({ modelValue: 'bulbasaur' });
 
     expect(input.element.value).toBe('bulbasaur');

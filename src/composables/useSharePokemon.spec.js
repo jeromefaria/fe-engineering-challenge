@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for useSharePokemon Composable
- * Tests share functionality with feedback handling
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useSharePokemon } from './useSharePokemon';
 import { SHARE_MESSAGES, TIMINGS } from '@/constants/pokemon';

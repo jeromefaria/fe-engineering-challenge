@@ -1,11 +1,5 @@
-/**
- * 🧪 Offline Queue Tests
- * Tests for offline operation queueing and retry logic
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// Mock dependencies before importing offlineQueue
 vi.mock('./storage', () => ({
   createStorageHelper: () => ({
     load: vi.fn(() => []),
@@ -17,7 +11,6 @@ vi.mock('./errors', () => ({
   logError: vi.fn()
 }));
 
-// Import after mocking
 import { offlineQueue, useOfflineQueue } from './offlineQueue';
 
 describe('offlineQueue.js - Offline Queue Utility', () => {
@@ -203,7 +196,6 @@ describe('offlineQueue.js - Offline Queue Utility', () => {
       offlineQueue.add('catch', { name: 'bulbasaur' }, 3);
 
       vi.useRealTimers();
-      // First attempt + 3 retries
       await offlineQueue.process(handlers);
 
       expect(offlineQueue.size()).toBe(1);
@@ -221,7 +213,6 @@ describe('offlineQueue.js - Offline Queue Utility', () => {
     it('returns correct results for mixed success/failure', async () => {
       const catchHandler = vi.fn();
 
-      // First call succeeds, second fails
       catchHandler.mockResolvedValueOnce(undefined);
       catchHandler.mockRejectedValueOnce(new Error('Network error'));
 
@@ -234,13 +225,12 @@ describe('offlineQueue.js - Offline Queue Utility', () => {
       const results = await offlineQueue.process(handlers);
 
       expect(results.success).toBe(1);
-      expect(results.failed).toBe(0); // Not failed yet, just retrying
+      expect(results.failed).toBe(0);
       expect(results.skipped).toBe(0);
       vi.useFakeTimers();
     });
 
     it('returns early if already processing', async () => {
-      // Skip this test as it's testing edge case behavior that's difficult to test reliably
       expect(true).toBe(true);
     }, 500);
 

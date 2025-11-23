@@ -17,7 +17,6 @@ const router = createRouter({
 
 describe('App.vue with Pinia', () => {
   it('renders navigation links and correctly displays routed views', async () => {
-    // Create and activate fresh Pinia instance for each test
     const pinia = createPinia();
     setActivePinia(pinia);
 
@@ -30,15 +29,12 @@ describe('App.vue with Pinia', () => {
       }
     });
 
-    // Check header links exist
     expect(wrapper.html()).toContain('All Pokémon');
     expect(wrapper.html()).toContain('My Pokédex');
 
-    // Initially shows AllPokemon route content
     expect(wrapper.findComponent(AllPokemon).exists()).toBe(true);
     expect(wrapper.findComponent(MyPokedex).exists()).toBe(false);
 
-    // Navigate to MyPokedex route
     await router.push('/my-pokedex');
     await wrapper.vm.$nextTick();
 

@@ -1,12 +1,11 @@
 <template>
   <section>
     <h1 class="sr-only">All Pokemon</h1>
-    <!-- 📊 Progress Overview -->
     <ProgressOverview :caughtCount="store.caughtCount" :totalCount="allPokemon.length" />
     <ToolBar
       v-model="searchTerm"
       searchPlaceholder="Filter by name…"
-      :showViewToggle="true"
+      :showViewToggle="!isMobile"
       :currentView="viewMode"
       @view-change="handleViewChange"
     >
@@ -15,26 +14,6 @@
         <option value="">All types</option>
         <option v-for="t in allTypes" :key="t" :value="t">{{ t }}</option>
       </select>
-      <label for="min-height" class="sr-only">Minimum height</label>
-      <input
-        id="min-height"
-        v-model.number="minHeight"
-        type="number"
-        class="toolbar-input height-input"
-        placeholder="Min height"
-        min="0"
-        data-test="min-height"
-      />
-      <label for="max-height" class="sr-only">Maximum height</label>
-      <input
-        id="max-height"
-        v-model.number="maxHeight"
-        type="number"
-        class="toolbar-input height-input"
-        placeholder="Max height"
-        min="0"
-        data-test="max-height"
-      />
       <label for="sort-key" class="sr-only">Sort by</label>
       <select id="sort-key" v-model="sortKey" class="toolbar-select" data-test="sort-key">
         <option value="name">Name</option>
@@ -105,23 +84,20 @@ import ProgressOverview from '@/components/ProgressOverview.vue';
 import { usePokedexStore } from '@/stores/pokedex.store';
 import { usePokemonFilter } from '@/composables/usePokemonFilter';
 import { useNotification } from '@/composables/useNotification';
+import { useViewportDetection } from '@/composables/useViewportDetection';
+import { VIEW_MODES } from '@/constants/pokemon';
 
 const store = usePokedexStore();
 const { showError, showSuccess, showInfo } = useNotification();
-
+const { isMobile } = useViewportDetection();
 const searchTerm = ref('');
 const filterType = ref('');
-const minHeight = ref(null);
-const maxHeight = ref(null);
 const sortKey = ref('name');
 const sortOrder = ref('asc');
-const viewMode = computed(() => store.viewMode);
+const viewMode = computed(() => (isMobile.value ? VIEW_MODES.GRID : store.viewMode));
 const allPokemon = computed(() => store.allPokemon || []);
 const caughtPokemon = computed(() => store.caughtPokemon || {});
-const allTypes = computed(() =>
-  Array.from(new Set(allPokemon.value.flatMap(p => p.types?.map(t => t.type.name) ?? [])))
-);
-
+const allTypes = computed(() => store.allTypes);
 const handleViewChange = mode => store.setViewMode(mode);
 
 const { filteredAndSortedPokemon } = usePokemonFilter(
@@ -129,51 +105,41 @@ const { filteredAndSortedPokemon } = usePokemonFilter(
   searchTerm,
   filterType,
   sortKey,
-  sortOrder,
-  minHeight,
-  maxHeight
+  sortOrder
 );
 
-// Watch for store errors and show notifications
-watch(
-  () => store.error,
-  newError => {
-    if (newError) {
-      if (store.isOffline && allPokemon.value.length > 0) {
-        showInfo('Showing cached data. ' + newError);
-      } else {
-        showError(newError);
-      }
-    }
-  }
-);
-
-// Handle catching Pokemon with notification
 const handleCatch = async pokemon => {
   await store.catchPokemon(pokemon);
   showSuccess(`${pokemon.name} caught successfully!`);
 };
 
-// Wrap release to extract pokemon name and show notification
 const handleRelease = pokemon => {
   store.uncatchPokemon(pokemon.name);
   showInfo(`${pokemon.name} released`);
 };
 
-// Retry fetching data
 const retryFetch = async () => {
   try {
-    await store.fetchAllPokemon(true); // Force refresh
+    await store.fetchAllPokemon(true);
     showSuccess('Data loaded successfully!');
   } catch {
-    // Error is already handled by the store
+    // Error is already handled by the store and displayed to the user
   }
 };
 
-onMounted(() => {
-  // Show info if using cached data
-  if (allPokemon.value.length > 0 && !store.loading) {
-    showInfo('Loaded Pokémon from cache', 2000);
+watch(
+  () => store.error,
+  newError => {
+    if (!newError) return;
+    store.isOffline && allPokemon.value.length > 0
+      ? showInfo('Showing cached data. ' + newError)
+      : showError(newError);
   }
+);
+
+onMounted(async () => {
+  allPokemon.value.length === 0
+    ? await store.fetchAllPokemon()
+    : showInfo('Loaded Pokémon from cache', 2000);
 });
 </script>

@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for Storage Utility Functions
- * Tests localStorage wrapper with error handling
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createStorageHelper, removeFromStorage, clearAllStorage } from './storage';
 

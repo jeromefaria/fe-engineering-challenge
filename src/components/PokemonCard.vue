@@ -5,7 +5,6 @@
     role="group"
     :aria-label="`Pokemon card for ${pokemon.name}`"
   >
-    <!-- 🖼️ Pokemon Image -->
     <div class="pokemon-card__image-wrapper">
       <img
         :src="pokemon.sprites?.front_default || placeholderImage"
@@ -15,23 +14,15 @@
       />
     </div>
 
-    <!-- 📝 Pokemon Name -->
     <h3 class="pokemon-card__name">{{ pokemon.name }}</h3>
 
-    <!-- 📊 Pokemon Details -->
     <div class="pokemon-card__details">
       <div><span class="detail-label">Height:</span> {{ pokemon.height }}</div>
       <div><span class="detail-label">Weight:</span> {{ pokemon.weight }}</div>
 
-      <!-- 🏷️ Pokemon Types -->
       <div class="pokemon-card__types">
         <span class="detail-label">Types: </span>
-        <span v-if="!pokemon.types || pokemon.types.length === 0">Unknown</span>
-        <span v-else>
-          <span v-for="(typeObj, idx) in pokemon.types" :key="typeObj.type.name">
-            {{ typeObj.type.name }}<span v-if="idx !== pokemon.types.length - 1">, </span>
-          </span>
-        </span>
+        <PokemonTypesList :types="pokemon.types || []" />
       </div>
 
       <div v-if="pokemon.caughtAt" class="pokemon-card__caught-at">
@@ -40,7 +31,6 @@
       </div>
     </div>
 
-    <!-- 📈 Stats List -->
     <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
       <li v-for="stat in pokemon.stats" :key="stat.stat.name">
         <span class="stat-label">{{ formatStatLabel(stat.stat.name) }}: </span>
@@ -48,9 +38,7 @@
       </li>
     </ul>
 
-    <!-- 🎮 Action buttons container -->
     <div class="button-group">
-      <!-- ✅ Catch Button -->
       <button
         v-if="!isCaught"
         class="button button--primary"
@@ -62,7 +50,6 @@
         Catch
       </button>
 
-      <!-- 🔓 Release Button -->
       <button
         v-else
         class="button button--secondary"
@@ -74,7 +61,6 @@
         Release
       </button>
 
-      <!-- 📤 Share Button -->
       <button
         class="button button--share"
         type="button"
@@ -88,7 +74,6 @@
       </button>
     </div>
 
-    <!-- 💬 Share feedback message -->
     <transition name="fade">
       <div v-if="shareMessage" class="share-message" :class="shareMessageClass">
         {{ shareMessage }}
@@ -104,6 +89,7 @@ import { useSharePokemon } from '@/composables/useSharePokemon';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { formatStatLabel } from '@/utils/pokemon';
 import ShareIcon from '@/components/icons/ShareIcon.vue';
+import PokemonTypesList from '@/components/PokemonTypesList.vue';
 
 const props = defineProps({
   pokemon: { type: Object, required: true },

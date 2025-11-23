@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for Error Utility Classes and Functions
- * Tests custom error classes and error handling utilities
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   AppError,

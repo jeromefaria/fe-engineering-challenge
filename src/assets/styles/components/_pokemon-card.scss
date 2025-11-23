@@ -226,14 +226,6 @@
   text-align: center;
 }
 
-// Caught At Card (scoped component variant)
-.caught-at-card {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  font-weight: $font-weight-medium;
-}
-
 // Legacy class names
 .pokemon-image {
   @extend .pokemon-card__image;

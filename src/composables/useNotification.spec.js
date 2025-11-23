@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for useNotification Composable
- * Tests notification system with different types, durations, and dismissal
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useNotification, NOTIFICATION_TYPES } from './useNotification';
 
@@ -12,7 +7,6 @@ describe('useNotification.js - Notification Composable', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     notificationSystem = useNotification();
-    // Clear any existing notifications
     notificationSystem.clearAll();
   });
 

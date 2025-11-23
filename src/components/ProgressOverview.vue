@@ -33,6 +33,7 @@ const props = defineProps({
 
 const percentage = computed(() => {
   if (props.totalCount === 0) return 0;
+
   return Math.round((props.caughtCount / props.totalCount) * 100);
 });
 </script>
@@ -120,7 +121,6 @@ const percentage = computed(() => {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
 }
 
-/* Responsive design */
 @media (max-width: 480px) {
   .progress-overview {
     padding: 1rem;

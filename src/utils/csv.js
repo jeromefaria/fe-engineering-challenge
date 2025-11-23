@@ -1,10 +1,22 @@
+/**
+ * CSV Export Utility
+ * Export caught Pokémon data to CSV format
+ *
+ * @module utils/csv
+ */
+
+/**
+ * Export caught Pokémon list to CSV file
+ *
+ * @param {Array<Object>} caughtPokemonList - List of caught Pokémon to export
+ */
 export function exportCaughtPokemonToCSV(caughtPokemonList) {
   const header = ['ID', 'Name', 'Caught At', 'Notes'];
-  const rows = caughtPokemonList.map(p => [
-    p.id,
-    p.name,
-    p.caughtAt,
-    (p.notes || '').replace(/"/g, '""')
+  const rows = caughtPokemonList.map(({ id, name, caughtAt, notes }) => [
+    id,
+    name,
+    caughtAt,
+    (notes || '').replace(/"/g, '""')
   ]);
   const csvContent = [header, ...rows]
     .map(row => row.map(field => `"${field}"`).join(','))

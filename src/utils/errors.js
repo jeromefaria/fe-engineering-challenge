@@ -1,12 +1,8 @@
 /**
- * 🚨 Custom Error Classes
+ * Custom Error Classes
  * Typed errors for better error handling and user messaging
  *
  * @module utils/errors
- */
-
-/**
- * Base application error class
  */
 export class AppError extends Error {
   constructor(message, userMessage = null, originalError = null) {
@@ -18,9 +14,6 @@ export class AppError extends Error {
   }
 }
 
-/**
- * Network-related errors
- */
 export class NetworkError extends AppError {
   constructor(message, originalError = null) {
     super(
@@ -32,9 +25,6 @@ export class NetworkError extends AppError {
   }
 }
 
-/**
- * API-related errors
- */
 export class ApiError extends AppError {
   constructor(message, statusCode = null, originalError = null) {
     const userMessage = ApiError.getUserMessage(statusCode);
@@ -66,9 +56,6 @@ export class ApiError extends AppError {
   }
 }
 
-/**
- * Validation errors
- */
 export class ValidationError extends AppError {
   constructor(message, field = null) {
     super(message, message);
@@ -77,9 +64,6 @@ export class ValidationError extends AppError {
   }
 }
 
-/**
- * Storage-related errors
- */
 export class StorageError extends AppError {
   constructor(message, originalError = null) {
     super(message, 'Failed to save data locally. Your browser storage may be full.', originalError);
@@ -87,9 +71,6 @@ export class StorageError extends AppError {
   }
 }
 
-/**
- * 🔍 Check if error is a network error
- */
 export const isNetworkError = error => {
   return (
     error instanceof NetworkError ||
@@ -101,47 +82,26 @@ export const isNetworkError = error => {
   );
 };
 
-/**
- * 📊 Extract user-friendly message from any error
- */
 export const getUserMessage = error => {
   if (!error) return 'An unknown error occurred.';
-
-  // Check if it's our custom error with userMessage
   if (error.userMessage) return error.userMessage;
-
-  // Check for network errors
-  if (isNetworkError(error)) {
+  if (isNetworkError(error))
     return 'Network error. Please check your internet connection and try again.';
-  }
-
-  // Check for API errors with status codes
-  if (error.response?.status) {
-    return ApiError.getUserMessage(error.response.status);
-  }
-
-  // Return the error message or a default
+  if (error.response?.status) return ApiError.getUserMessage(error.response.status);
   return error.message || 'An unexpected error occurred.';
 };
-
-/**
- * 📝 Log error for debugging
- */
 export const logError = (error, context = '') => {
+  const { name, message, stack, originalError } = error;
   const errorInfo = {
-    name: error.name,
-    message: error.message,
+    name,
+    message,
     context,
     timestamp: new Date().toISOString(),
-    stack: error.stack
+    stack
   };
 
-  if (error.originalError) {
-    errorInfo.originalError = {
-      name: error.originalError.name,
-      message: error.originalError.message
-    };
-  }
+  if (originalError)
+    errorInfo.originalError = { name: originalError.name, message: originalError.message };
 
   console.error('[Error]', errorInfo);
 

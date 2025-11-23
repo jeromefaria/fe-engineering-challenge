@@ -31,7 +31,6 @@ function setupLocalStorageMock() {
       delete store[key];
     }),
     clear: vi.fn(() => {
-      // Clear all keys from the store object instead of reassigning
       Object.keys(store).forEach(key => delete store[key]);
     }),
     _store: store
@@ -74,11 +73,9 @@ describe('MyPokedex.vue', () => {
   let localStorageMock;
 
   beforeEach(() => {
-    // Reset all module mocks to ensure fresh state
     vi.resetModules();
 
     localStorageMock = setupLocalStorageMock();
-    // Stub both global and globalThis to ensure storage utility picks it up
     vi.stubGlobal('localStorage', localStorageMock);
     Object.defineProperty(globalThis, 'localStorage', {
       value: localStorageMock,
@@ -89,14 +86,12 @@ describe('MyPokedex.vue', () => {
   });
 
   afterEach(() => {
-    // Clean up localStorage and reset all state after each test
     localStorage.clear();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
   });
 
   it('renders caught Pokémon images, notes, placeholders, and stats properly', async () => {
-    // Setup store with example data
     const pinia = createPinia();
 
     setActivePinia(pinia);
@@ -136,7 +131,6 @@ describe('MyPokedex.vue', () => {
   });
 
   it('renders empty state when no Pokémon caught', async () => {
-    // Create a completely fresh mock localStorage with no data
     const freshStorageMock = setupLocalStorageMock();
     vi.stubGlobal('localStorage', freshStorageMock);
     Object.defineProperty(globalThis, 'localStorage', {
@@ -148,16 +142,13 @@ describe('MyPokedex.vue', () => {
     const pinia = createPinia();
     setActivePinia(pinia);
 
-    // Initialize store
     const store = usePokedexStore();
 
-    // Force reset store state directly
     store.$state.caughtPokemon = {};
     store.$state.allPokemon = [];
     store.$state.loading = false;
     store.$state.error = null;
 
-    // Also clear localStorage to ensure consistency
     localStorage.clear();
 
     vi.spyOn(store, 'uncatchPokemon');
@@ -165,7 +156,6 @@ describe('MyPokedex.vue', () => {
 
     const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
 
-    // Wait for component to fully render
     await wrapper.vm.$nextTick();
 
     expect(wrapper.text()).toContain("You haven't caught any Pokémon yet.");
@@ -195,7 +185,6 @@ describe('MyPokedex.vue', () => {
 
     await nameInput.setValue('bulb');
 
-    // Wait for debounce (300ms)
     vi.advanceTimersByTime(300);
 
     await wrapper.vm.$nextTick();
@@ -230,20 +219,13 @@ describe('MyPokedex.vue', () => {
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
 
-    // Set the types manually if needed:
-    wrapper.vm.allTypes = ['grass', 'fire']; // Add 'fire' explicitly
-
-    await wrapper.vm.$nextTick();
-
-    // Now set the filter and proceed:
     const selects = wrapper.findAll('select');
 
-    await selects[0].setValue('fire');
+    await selects[0].setValue('grass');
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
 
-    // Verify filter was applied
-    expect(selects[0].element.value).toBe('fire');
+    expect(selects[0].element.value).toBe('grass');
   });
 
   it('sorts Pokémon by height descending', async () => {
@@ -265,7 +247,6 @@ describe('MyPokedex.vue', () => {
 
     const selects = wrapper.findAll('select');
 
-    // Updated indices: [0]=filter-type, [1]=filter-caught-at, [2]=sort-key, [3]=sort-order
     await selects[2].setValue('height');
     await selects[3].setValue('desc');
     await wrapper.vm.$nextTick();
@@ -296,7 +277,6 @@ describe('MyPokedex.vue', () => {
 
     const selects = wrapper.findAll('select');
 
-    // Updated indices: [0]=filter-type, [1]=filter-caught-at, [2]=sort-key, [3]=sort-order
     await selects[2].setValue('caughtAt');
     await selects[3].setValue('asc');
     await wrapper.vm.$nextTick();
@@ -367,8 +347,6 @@ describe('MyPokedex.vue', () => {
     await checks[1].setValue(true);
     await wrapper.vm.$nextTick();
 
-    // Update this selector to target only the bulk release button!
-    // E.g., if you add data-test="bulk-release" to your bulk release button:
     const bulkBtn = wrapper.find('button[data-test="bulk-release"]');
 
     await bulkBtn.trigger('click');
@@ -380,6 +358,8 @@ describe('MyPokedex.vue', () => {
   });
 
   it('calls updateNotes on textarea blur and persists', async () => {
+    vi.useFakeTimers();
+
     const pinia = createPinia();
 
     setActivePinia(pinia);
@@ -405,10 +385,15 @@ describe('MyPokedex.vue', () => {
     await textareas[0].trigger('blur');
 
     expect(store.updateNotes).toHaveBeenCalledWith('bulbasaur', 'Updated note');
+
+    vi.advanceTimersByTime(500);
+
     expect(localStorage.setItem).toHaveBeenCalledWith(
       'mypokedex-caught',
       expect.stringMatching(/Updated note/)
     );
+
+    vi.useRealTimers();
   });
 
   it('calls CSV export utility on Export button click', async () => {
@@ -622,6 +607,161 @@ describe('MyPokedex.vue', () => {
       await wrapper.vm.$nextTick();
 
       expect(store.updateNotes).toHaveBeenCalledWith('bulbasaur', 'New note');
+    });
+  });
+
+  describe('Select All Button', () => {
+    it('should select all Pokémon when clicking Select All button', async () => {
+      const pinia = createPinia();
+
+      setActivePinia(pinia);
+
+      const store = usePokedexStore();
+      const newCaught = {};
+
+      exampleCaughtPokemon.forEach(pokemon => (newCaught[pokemon.name] = { ...pokemon }));
+      store.$patch({ caughtPokemon: newCaught });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+
+      await wrapper.vm.$nextTick();
+      await wrapper.vm.$nextTick();
+
+      const selectAllBtn = wrapper.find('[data-test="select-all"]');
+
+      expect(selectAllBtn.exists()).toBe(true);
+      expect(selectAllBtn.text()).toBe('Select All');
+
+      await selectAllBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      const checkboxes = wrapper.findAll('input.select-checkbox');
+
+      expect(checkboxes.length).toBe(exampleCaughtPokemon.length);
+      checkboxes.forEach(checkbox => {
+        expect(checkbox.element.checked).toBe(true);
+      });
+
+      expect(selectAllBtn.text()).toBe('Deselect All');
+    });
+
+    it('should deselect all Pokémon when clicking Deselect All button', async () => {
+      const pinia = createPinia();
+
+      setActivePinia(pinia);
+
+      const store = usePokedexStore();
+      const newCaught = {};
+
+      exampleCaughtPokemon.forEach(pokemon => (newCaught[pokemon.name] = { ...pokemon }));
+      store.$patch({ caughtPokemon: newCaught });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+
+      await wrapper.vm.$nextTick();
+      await wrapper.vm.$nextTick();
+
+      const selectAllBtn = wrapper.find('[data-test="select-all"]');
+      const checkboxes = wrapper.findAll('input.select-checkbox');
+
+      await selectAllBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      expect(selectAllBtn.text()).toBe('Deselect All');
+
+      await selectAllBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      checkboxes.forEach(checkbox => {
+        expect(checkbox.element.checked).toBe(false);
+      });
+
+      expect(selectAllBtn.text()).toBe('Select All');
+    });
+
+    it('should disable Select All button when no Pokémon are caught', async () => {
+      const freshStorageMock = setupLocalStorageMock();
+      vi.stubGlobal('localStorage', freshStorageMock);
+
+      const pinia = createPinia();
+      setActivePinia(pinia);
+
+      const store = usePokedexStore();
+      store.$state.caughtPokemon = {};
+      localStorage.clear();
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+
+      await wrapper.vm.$nextTick();
+
+      const selectAllBtn = wrapper.find('[data-test="select-all"]');
+
+      expect(selectAllBtn.exists()).toBe(true);
+      expect(selectAllBtn.attributes('disabled')).toBeDefined();
+    });
+
+    it('should update selection count correctly', async () => {
+      const pinia = createPinia();
+
+      setActivePinia(pinia);
+
+      const store = usePokedexStore();
+      const newCaught = {};
+
+      exampleCaughtPokemon.forEach(pokemon => (newCaught[pokemon.name] = { ...pokemon }));
+      store.$patch({ caughtPokemon: newCaught });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+
+      await wrapper.vm.$nextTick();
+      await wrapper.vm.$nextTick();
+
+      const selectAllBtn = wrapper.find('[data-test="select-all"]');
+      const bulkReleaseBtn = wrapper.find('[data-test="bulk-release"]');
+
+      expect(bulkReleaseBtn.attributes('disabled')).toBeDefined();
+
+      await selectAllBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      expect(bulkReleaseBtn.attributes('disabled')).toBeUndefined();
+    });
+
+    it('should work with filtered results', async () => {
+      vi.useFakeTimers();
+
+      const pinia = createPinia();
+
+      setActivePinia(pinia);
+
+      const store = usePokedexStore();
+      const newCaught = {};
+
+      exampleCaughtPokemon.forEach(pokemon => (newCaught[pokemon.name] = { ...pokemon }));
+      store.$patch({ caughtPokemon: newCaught });
+
+      const wrapper = mount(MyPokedex, { global: { plugins: [pinia] } });
+
+      await wrapper.vm.$nextTick();
+      await wrapper.vm.$nextTick();
+
+      const nameInput = wrapper.find('[data-test="search-input"]');
+
+      await nameInput.setValue('bulb');
+      vi.advanceTimersByTime(300);
+      await wrapper.vm.$nextTick();
+
+      const selectAllBtn = wrapper.find('[data-test="select-all"]');
+
+      await selectAllBtn.trigger('click');
+      await wrapper.vm.$nextTick();
+
+      const checkboxes = wrapper.findAll('input.select-checkbox');
+
+      expect(checkboxes.length).toBe(1);
+      expect(checkboxes[0].element.checked).toBe(true);
+
+      vi.useRealTimers();
     });
   });
 });

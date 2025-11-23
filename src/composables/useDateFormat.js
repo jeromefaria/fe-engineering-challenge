@@ -1,12 +1,12 @@
 /**
- * 📅 Date Formatting Composable
+ * Date Formatting Composable
  * Reusable date formatting utilities for consistent date display
  *
  * @module composables/useDateFormat
  */
 
 /**
- * 🗓️ Composable for date formatting
+ * Composable for date formatting
  * Provides consistent date formatting across the application
  *
  * @returns {Object} Date formatting utilities
@@ -20,7 +20,7 @@
  */
 export const useDateFormat = () => {
   /**
-   * 📆 Format date string to human-readable format
+   * Format date string to human-readable format
    *
    * @param {string} dateString - ISO date string
    * @returns {string} Formatted date string or empty string if invalid

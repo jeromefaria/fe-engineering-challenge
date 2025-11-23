@@ -1,13 +1,13 @@
 /**
- * 🔔 Notification Composable
+ * Notification Composable
  * Provides user-facing notification system for errors, success messages, etc.
  *
  * @module composables/useNotification
  */
 
 import { ref, computed } from 'vue';
+import { TIMINGS } from '@/constants/pokemon';
 
-// Notification types
 export const NOTIFICATION_TYPES = {
   ERROR: 'error',
   SUCCESS: 'success',
@@ -15,12 +15,11 @@ export const NOTIFICATION_TYPES = {
   WARNING: 'warning'
 };
 
-// Global notification state (shared across all instances)
 const notifications = ref([]);
 let notificationIdCounter = 0;
 
 /**
- * 🔔 Composable for displaying user notifications
+ * Composable for displaying user notifications
  * Provides methods to show and dismiss notifications
  *
  * @returns {Object} Notification methods and state
@@ -38,15 +37,11 @@ let notificationIdCounter = 0;
  * showSuccess('Pokémon caught successfully!')
  */
 export const useNotification = () => {
-  /**
-   * 📢 Show a notification
-   *
-   * @param {string} message - Notification message
-   * @param {string} type - Notification type (error, success, info, warning)
-   * @param {number} duration - Auto-dismiss duration in ms (0 = no auto-dismiss)
-   * @returns {number} Notification ID
-   */
-  const show = (message, type = NOTIFICATION_TYPES.INFO, duration = 5000) => {
+  const show = (
+    message,
+    type = NOTIFICATION_TYPES.INFO,
+    duration = TIMINGS.NOTIFICATION_DURATION
+  ) => {
     const id = ++notificationIdCounter;
     const notification = {
       id,
@@ -57,7 +52,6 @@ export const useNotification = () => {
 
     notifications.value.push(notification);
 
-    // Auto-dismiss after duration
     if (duration > 0) {
       setTimeout(() => dismiss(id), duration);
     }
@@ -65,68 +59,29 @@ export const useNotification = () => {
     return id;
   };
 
-  /**
-   * ❌ Show error notification
-   *
-   * @param {string} message - Error message
-   * @param {number} duration - Auto-dismiss duration in ms
-   * @returns {number} Notification ID
-   */
-  const showError = (message, duration = 5000) => {
-    return show(message, NOTIFICATION_TYPES.ERROR, duration);
-  };
+  const showError = (message, duration = TIMINGS.NOTIFICATION_DURATION) =>
+    show(message, NOTIFICATION_TYPES.ERROR, duration);
 
-  /**
-   * ✅ Show success notification
-   *
-   * @param {string} message - Success message
-   * @param {number} duration - Auto-dismiss duration in ms
-   * @returns {number} Notification ID
-   */
-  const showSuccess = (message, duration = 3000) => {
-    return show(message, NOTIFICATION_TYPES.SUCCESS, duration);
-  };
+  const showSuccess = (message, duration = TIMINGS.NOTIFICATION_SUCCESS_DURATION) =>
+    show(message, NOTIFICATION_TYPES.SUCCESS, duration);
 
-  /**
-   * ℹ️ Show info notification
-   *
-   * @param {string} message - Info message
-   * @param {number} duration - Auto-dismiss duration in ms
-   * @returns {number} Notification ID
-   */
-  const showInfo = (message, duration = 4000) => {
-    return show(message, NOTIFICATION_TYPES.INFO, duration);
-  };
+  const showInfo = (message, duration = TIMINGS.NOTIFICATION_INFO_DURATION) =>
+    show(message, NOTIFICATION_TYPES.INFO, duration);
 
-  /**
-   * ⚠️ Show warning notification
-   *
-   * @param {string} message - Warning message
-   * @param {number} duration - Auto-dismiss duration in ms
-   * @returns {number} Notification ID
-   */
-  const showWarning = (message, duration = 4000) => {
-    return show(message, NOTIFICATION_TYPES.WARNING, duration);
-  };
+  const showWarning = (message, duration = TIMINGS.NOTIFICATION_WARNING_DURATION) =>
+    show(message, NOTIFICATION_TYPES.WARNING, duration);
 
-  /**
-   * 🗑️ Dismiss a specific notification
-   *
-   * @param {number} id - Notification ID to dismiss
-   */
   const dismiss = id => {
     const index = notifications.value.findIndex(n => n.id === id);
-    if (index > -1) {
-      notifications.value.splice(index, 1);
+    if (index !== -1) {
+      notifications.value = [
+        ...notifications.value.slice(0, index),
+        ...notifications.value.slice(index + 1)
+      ];
     }
   };
 
-  /**
-   * 🧹 Clear all notifications
-   */
-  const clearAll = () => {
-    notifications.value = [];
-  };
+  const clearAll = () => (notifications.value = []);
 
   return {
     notifications: computed(() => notifications.value),

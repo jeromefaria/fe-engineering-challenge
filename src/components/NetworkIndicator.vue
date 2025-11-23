@@ -32,21 +32,16 @@
 import { ref, computed, watch, onMounted } from 'vue';
 import { useNetworkStatus } from '@/composables/useNetworkStatus';
 import { useOfflineQueue } from '@/utils/offlineQueue';
+import { TIMINGS } from '@/constants/pokemon';
 
 const { isOnline, effectiveType } = useNetworkStatus();
 const { size, subscribe } = useOfflineQueue();
-
 const showIndicator = ref(false);
 const queueSize = ref(0);
 const justCameOnline = ref(false);
 
-// Subscribe to queue changes
 onMounted(() => {
-  subscribe(state => {
-    queueSize.value = state.size;
-  });
-
-  // Initialize queue size
+  subscribe(({ size }) => (queueSize.value = size));
   queueSize.value = size();
 });
 
@@ -54,6 +49,7 @@ const indicatorClass = computed(() => {
   if (!isOnline.value) return 'offline';
   if (queueSize.value > 0) return 'syncing';
   if (justCameOnline.value) return 'online';
+
   return 'online';
 });
 
@@ -61,88 +57,62 @@ const icon = computed(() => {
   if (!isOnline.value) return '📡';
   if (queueSize.value > 0) return '🔄';
   if (justCameOnline.value) return '✅';
+
   return '🌐';
 });
 
 const message = computed(() => {
-  if (!isOnline.value) {
-    return 'Offline - Changes will sync when connected';
-  }
-  if (queueSize.value > 0) {
+  if (!isOnline.value) return 'Offline - Changes will sync when connected';
+  if (queueSize.value > 0)
     return `${queueSize.value} action${queueSize.value === 1 ? '' : 's'} waiting to sync`;
-  }
-  if (justCameOnline.value) {
-    return 'Back online';
-  }
-
-  // Show connection quality for slow connections
-  if (effectiveType.value === 'slow-2g' || effectiveType.value === '2g') {
+  if (justCameOnline.value) return 'Back online';
+  if (effectiveType.value === 'slow-2g' || effectiveType.value === '2g')
     return 'Slow connection detected';
-  }
 
   return 'Online';
 });
 
 const ariaLabel = computed(() => {
-  if (!isOnline.value) {
+  if (!isOnline.value)
     return 'You are currently offline. Changes will be synchronized when connection is restored.';
-  }
-  if (queueSize.value > 0) {
+  if (queueSize.value > 0)
     return `You have ${queueSize.value} pending action${queueSize.value === 1 ? '' : 's'} waiting to be synchronized.`;
-  }
+
   return 'You are online';
 });
 
-const showRetry = computed(() => {
-  return isOnline.value && queueSize.value > 0;
-});
+const showRetry = computed(() => isOnline.value && queueSize.value > 0);
 
-// Watch for online/offline changes
 watch(isOnline, (online, wasOnline) => {
   if (online && wasOnline === false) {
-    // Just came back online
     justCameOnline.value = true;
     showIndicator.value = true;
 
-    // Hide "back online" message after 3 seconds
     setTimeout(() => {
       justCameOnline.value = false;
-      if (queueSize.value === 0) {
-        showIndicator.value = false;
-      }
-    }, 3000);
+      if (queueSize.value === 0) showIndicator.value = false;
+    }, TIMINGS.CONNECTION_RESTORE_DISPLAY);
   } else if (!online) {
-    // Went offline
     justCameOnline.value = false;
     showIndicator.value = true;
   }
 });
 
-// Watch for queue changes
 watch(queueSize, newSize => {
   if (newSize > 0) {
     showIndicator.value = true;
   } else if (newSize === 0 && isOnline.value && !justCameOnline.value) {
-    // Hide indicator after queue is empty
     setTimeout(() => {
-      if (queueSize.value === 0) {
-        showIndicator.value = false;
-      }
-    }, 2000);
+      if (queueSize.value === 0) showIndicator.value = false;
+    }, TIMINGS.QUEUE_EMPTY_HIDE_DELAY);
   }
 });
 
-// Emit event to trigger queue processing
 const emit = defineEmits(['retry-sync']);
-const handleRetry = () => {
-  emit('retry-sync');
-};
+const handleRetry = () => emit('retry-sync');
 
-// Show indicator on mount if offline or queue has items
 onMounted(() => {
-  if (!isOnline.value || queueSize.value > 0) {
-    showIndicator.value = true;
-  }
+  if (!isOnline.value || queueSize.value > 0) showIndicator.value = true;
 });
 </script>
 
@@ -209,7 +179,6 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.3);
 }
 
-/* Indicator states */
 .network-indicator.offline {
   background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   color: white;
@@ -228,7 +197,6 @@ onMounted(() => {
   border: 2px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Animations */
 .slide-down-enter-active,
 .slide-down-leave-active {
   transition: all 0.3s ease;
@@ -244,7 +212,6 @@ onMounted(() => {
   transform: translateX(-50%) translateY(-20px);
 }
 
-/* Mobile responsive */
 @media (max-width: 480px) {
   .network-indicator {
     top: 10px;

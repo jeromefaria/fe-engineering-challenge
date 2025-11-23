@@ -72,13 +72,14 @@
 
 <script setup>
 import { defineProps, defineEmits, watch, ref } from 'vue';
+import { TIMINGS } from '@/constants/pokemon';
 
 defineOptions({ name: 'ToolBar' });
 
 const props = defineProps({
   modelValue: String,
   searchPlaceholder: { type: String, default: 'Search...' },
-  debounceMs: { type: Number, default: 300 },
+  debounceMs: { type: Number, default: TIMINGS.SEARCH_DEBOUNCE },
   showViewToggle: { type: Boolean, default: false },
   currentView: { type: String, default: 'grid' }
 });
@@ -88,33 +89,20 @@ const searchInput = ref(props.modelValue || '');
 
 let debounceTimeout = null;
 
-// Handle input with optional debouncing
 const handleInput = () => {
   const val = searchInput.value;
+  if (props.debounceMs === 0) return emit('update:modelValue', val);
 
-  // If debounce is 0, emit immediately (for tests or when debounce is disabled)
-  if (props.debounceMs === 0) {
-    return emit('update:modelValue', val);
-  }
-
-  // Otherwise, debounce the emit
-  if (debounceTimeout) {
-    clearTimeout(debounceTimeout);
-  }
-
+  if (debounceTimeout) clearTimeout(debounceTimeout);
   debounceTimeout = setTimeout(() => emit('update:modelValue', val), props.debounceMs);
 };
 
-// Handle view mode change
 const handleViewChange = mode => emit('view-change', mode);
 
-// Watch for external changes to modelValue
 watch(
   () => props.modelValue,
   val => {
-    if (searchInput.value !== val) {
-      searchInput.value = val;
-    }
+    if (searchInput.value !== val) searchInput.value = val;
   }
 );
 </script>

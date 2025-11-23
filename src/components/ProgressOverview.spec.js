@@ -1,8 +1,3 @@
-/**
- * 🧪 Progress Overview Component Tests
- * Tests for Pokédex progress tracking component
- */
-
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ProgressOverview from './ProgressOverview.vue';
@@ -24,17 +19,17 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('renders caught count correctly', () => {
-      const options = { props: { caughtCount: 12, totalCount: 49 } };
+      const options = { props: { caughtCount: 12, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.find('.count-caught').text()).toBe('12');
     });
 
     it('renders total count correctly', () => {
-      const options = { props: { caughtCount: 12, totalCount: 49 } };
+      const options = { props: { caughtCount: 12, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
-      expect(wrapper.find('.count-total').text()).toBe('49');
+      expect(wrapper.find('.count-total').text()).toBe('96');
     });
 
     it('renders separator between counts', () => {
@@ -75,7 +70,7 @@ describe('ProgressOverview.vue', () => {
 
   describe('Percentage Calculation', () => {
     it('calculates 0% when no pokemon caught', () => {
-      const options = { props: { caughtCount: 0, totalCount: 49 } };
+      const options = { props: { caughtCount: 0, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.find('.progress-percentage').text()).toBe('0%');
@@ -89,7 +84,7 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('calculates 100% when all pokemon caught', () => {
-      const options = { props: { caughtCount: 49, totalCount: 49 } };
+      const options = { props: { caughtCount: 96, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.find('.progress-percentage').text()).toBe('100%');
@@ -99,7 +94,6 @@ describe('ProgressOverview.vue', () => {
       const options = { props: { caughtCount: 1, totalCount: 3 } };
       const wrapper = mount(ProgressOverview, options);
 
-      // 1/3 = 0.333... should round to 33%
       expect(wrapper.find('.progress-percentage').text()).toBe('33%');
     });
 
@@ -107,7 +101,6 @@ describe('ProgressOverview.vue', () => {
       const options = { props: { caughtCount: 1, totalCount: 2 } };
       const wrapper = mount(ProgressOverview, options);
 
-      // 1/2 = 0.5 should round to 50%
       expect(wrapper.find('.progress-percentage').text()).toBe('50%');
     });
 
@@ -121,7 +114,7 @@ describe('ProgressOverview.vue', () => {
 
   describe('Progress Bar Styling', () => {
     it('sets progress bar width to 0% when no pokemon caught', () => {
-      const options = { props: { caughtCount: 0, totalCount: 49 } };
+      const options = { props: { caughtCount: 0, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
       const progressBar = wrapper.find('.progress-bar-fill');
 
@@ -137,7 +130,7 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('sets progress bar width to 100% when all caught', () => {
-      const options = { props: { caughtCount: 49, totalCount: 49 } };
+      const options = { props: { caughtCount: 96, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
       const progressBar = wrapper.find('.progress-bar-fill');
 
@@ -145,12 +138,11 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('sets progress bar width correctly for partial progress', () => {
-      const options = { props: { caughtCount: 10, totalCount: 49 } };
+      const options = { props: { caughtCount: 10, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
       const progressBar = wrapper.find('.progress-bar-fill');
 
-      // 10/49 ≈ 20.4% rounds to 20%
-      expect(progressBar.attributes('style')).toContain('width: 20%');
+      expect(progressBar.attributes('style')).toContain('width: 10%');
     });
   });
 
@@ -219,21 +211,19 @@ describe('ProgressOverview.vue', () => {
 
   describe('Props Validation', () => {
     it('accepts valid caughtCount prop', () => {
-      const options = { props: { caughtCount: 10, totalCount: 49 } };
+      const options = { props: { caughtCount: 10, totalCount: 96 } };
 
       expect(() => mount(ProgressOverview, options)).not.toThrow();
     });
 
     it('accepts valid totalCount prop', () => {
-      const options = { props: { caughtCount: 10, totalCount: 49 } };
+      const options = { props: { caughtCount: 10, totalCount: 96 } };
 
       expect(() => mount(ProgressOverview, options)).not.toThrow();
     });
 
     it('requires caughtCount prop', () => {
-      const options = { props: { totalCount: 49 } };
-
-      // Vue will warn about missing required prop in console, but won't throw
+      const options = { props: { totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.exists()).toBe(true);
@@ -241,8 +231,6 @@ describe('ProgressOverview.vue', () => {
 
     it('requires totalCount prop', () => {
       const options = { props: { caughtCount: 10 } };
-
-      // Vue will warn about missing required prop in console, but won't throw
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.exists()).toBe(true);
@@ -285,7 +273,7 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('handles caught count equal to total count', () => {
-      const options = { props: { caughtCount: 49, totalCount: 49 } };
+      const options = { props: { caughtCount: 96, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.find('.progress-percentage').text()).toBe('100%');
@@ -295,7 +283,6 @@ describe('ProgressOverview.vue', () => {
       const options = { props: { caughtCount: 1, totalCount: 1000 } };
       const wrapper = mount(ProgressOverview, options);
 
-      // 1/1000 = 0.1% rounds to 0%
       expect(wrapper.find('.progress-percentage').text()).toBe('0%');
     });
 
@@ -377,14 +364,13 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('displays counts in correct order', () => {
-      const options = { props: { caughtCount: 12, totalCount: 49 } };
+      const options = { props: { caughtCount: 12, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
       const countContainer = wrapper.find('.progress-count');
       const html = countContainer.html();
 
-      // Caught count should come before total count
       const caughtIndex = html.indexOf('12');
-      const totalIndex = html.indexOf('49');
+      const totalIndex = html.indexOf('96');
 
       expect(caughtIndex).toBeLessThan(totalIndex);
     });
@@ -392,7 +378,7 @@ describe('ProgressOverview.vue', () => {
 
   describe('Different Progress Scenarios', () => {
     it('displays correctly at 0% progress', () => {
-      const options = { props: { caughtCount: 0, totalCount: 49 } };
+      const options = { props: { caughtCount: 0, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.find('.progress-percentage').text()).toBe('0%');
@@ -400,11 +386,10 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('displays correctly at 25% progress', () => {
-      const options = { props: { caughtCount: 12, totalCount: 49 } };
+      const options = { props: { caughtCount: 12, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
-      // 12/49 ≈ 24.49% rounds to 24%
-      expect(wrapper.find('.progress-percentage').text()).toBe('24%');
+      expect(wrapper.find('.progress-percentage').text()).toBe('13%');
     });
 
     it('displays correctly at 50% progress', () => {
@@ -415,15 +400,14 @@ describe('ProgressOverview.vue', () => {
     });
 
     it('displays correctly at 75% progress', () => {
-      const options = { props: { caughtCount: 37, totalCount: 49 } };
+      const options = { props: { caughtCount: 37, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
-      // 37/49 ≈ 75.51% rounds to 76%
-      expect(wrapper.find('.progress-percentage').text()).toBe('76%');
+      expect(wrapper.find('.progress-percentage').text()).toBe('39%');
     });
 
     it('displays correctly at 100% progress', () => {
-      const options = { props: { caughtCount: 49, totalCount: 49 } };
+      const options = { props: { caughtCount: 96, totalCount: 96 } };
       const wrapper = mount(ProgressOverview, options);
 
       expect(wrapper.find('.progress-percentage').text()).toBe('100%');

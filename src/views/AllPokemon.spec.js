@@ -95,7 +95,6 @@ describe('AllPokemon.vue', () => {
     const options = { global: { plugins: [pinia] } };
     const wrapper = mount(AllPokemon, options);
 
-    // Set sortKey to caughtAt, asc order
     wrapper.vm.sortKey = 'caughtAt';
     wrapper.vm.sortOrder = 'asc';
 
@@ -103,7 +102,7 @@ describe('AllPokemon.vue', () => {
 
     const cards = wrapper.findAll('.pokemon-card');
 
-    expect(cards[0].text()).toContain('bulbasaur'); // earliest caughtAt
+    expect(cards[0].text()).toContain('bulbasaur');
     expect(cards[1].text()).toContain('ivysaur');
   });
 
@@ -113,7 +112,6 @@ describe('AllPokemon.vue', () => {
     const options = { global: { plugins: [pinia] } };
     const wrapper = mount(AllPokemon, options);
 
-    // Set sortKey to caughtAt, desc order
     wrapper.vm.sortKey = 'caughtAt';
     wrapper.vm.sortOrder = 'desc';
 
@@ -121,7 +119,7 @@ describe('AllPokemon.vue', () => {
 
     const cards = wrapper.findAll('.pokemon-card');
 
-    expect(cards[0].text()).toContain('ivysaur'); // latest caughtAt
+    expect(cards[0].text()).toContain('ivysaur');
     expect(cards[1].text()).toContain('bulbasaur');
   });
 
@@ -155,7 +153,6 @@ describe('AllPokemon.vue', () => {
       expect(wrapper.find('.cards').exists()).toBe(true);
       expect(wrapper.find('[data-test="pokemon-table"]').exists()).toBe(false);
 
-      // Change view mode in store
       store.setViewMode('table');
 
       await wrapper.vm.$nextTick();
@@ -197,7 +194,6 @@ describe('AllPokemon.vue', () => {
 
       await table.vm.$emit('catch', examplePokemon[0]);
 
-      // Verify the store method was called (through the event handler)
       expect(table.emitted('catch')).toBeTruthy();
     });
 

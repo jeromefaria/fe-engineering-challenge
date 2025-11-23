@@ -1,5 +1,5 @@
 /**
- * 🎮 Share Pokémon Composable
+ * Share Pokémon Composable
  * Reusable composition function for sharing Pokémon across components
  * Handles share logic, state management, and user feedback
  *
@@ -11,7 +11,7 @@ import { sharePokemon } from '@/utils/share';
 import { SHARE_MESSAGES, TIMINGS } from '@/constants/pokemon';
 
 /**
- * 📤 Composable for sharing Pokémon with feedback
+ * Composable for sharing Pokémon with feedback
  * Provides share functionality with automatic message handling
  *
  * @returns {Object} Share methods and state
@@ -25,12 +25,12 @@ import { SHARE_MESSAGES, TIMINGS } from '@/constants/pokemon';
  * await handleShare(pikachu, true)
  */
 export const useSharePokemon = () => {
-  // 💬 Share feedback state
+  // Share feedback state
   const shareMessage = ref('');
   const shareMessageClass = ref('');
 
   /**
-   * 📤 Handle Pokémon sharing with user feedback
+   * Handle Pokémon sharing with user feedback
    * Calls share utility and displays success/error message
    *
    * @param {Object} pokemon - The Pokémon to share
@@ -45,24 +45,22 @@ export const useSharePokemon = () => {
       const result = await sharePokemon(pokemon, isCaught);
 
       if (result.success) {
-        // ✅ Success feedback
         const message =
           result.method === 'native'
             ? SHARE_MESSAGES.SUCCESS_NATIVE
             : SHARE_MESSAGES.SUCCESS_CLIPBOARD;
         showShareMessage(message, 'success');
       } else {
-        // ❌ Error feedback
         showShareMessage(result.error || SHARE_MESSAGES.ERROR_FAILED, 'error');
       }
     } catch {
-      // 🚨 Unexpected error
+      // Catch any unexpected errors from share utility and show generic error message
       showShareMessage(SHARE_MESSAGES.ERROR_FAILED, 'error');
     }
   };
 
   /**
-   * 💬 Display share feedback message
+   * Display share feedback message
    * Shows message with appropriate styling and auto-hides after duration
    *
    * @param {string} message - Message to display
@@ -73,10 +71,8 @@ export const useSharePokemon = () => {
     shareMessage.value = message;
     shareMessageClass.value = type;
 
-    // ⏱️ Auto-hide message after duration
-    setTimeout(() => {
-      shareMessage.value = '';
-    }, TIMINGS.SHARE_MESSAGE_DURATION);
+    // Auto-hide message after duration
+    setTimeout(() => (shareMessage.value = ''), TIMINGS.SHARE_MESSAGE_DURATION);
   };
 
   return {

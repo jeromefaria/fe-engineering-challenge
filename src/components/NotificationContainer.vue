@@ -38,7 +38,6 @@
 import { useNotification, NOTIFICATION_TYPES } from '@/composables/useNotification';
 
 const { notifications, dismiss } = useNotification();
-
 const getIcon = type => {
   switch (type) {
     case NOTIFICATION_TYPES.ERROR:
@@ -138,7 +137,6 @@ const getIcon = type => {
   outline-offset: -2px;
 }
 
-/* Notification types */
 .notification-error {
   border-left-color: var(--color-primary);
   background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
@@ -159,7 +157,6 @@ const getIcon = type => {
   background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
 }
 
-/* Animations */
 .notification-enter-active,
 .notification-leave-active {
   transition: all var(--transition-normal);
@@ -190,10 +187,10 @@ const getIcon = type => {
   }
 }
 
-/* Mobile responsive */
 @media (max-width: 480px) {
   .notification-container {
-    top: 10px;
+    top: auto;
+    bottom: 10px;
     right: 10px;
     left: 10px;
     max-width: none;
@@ -201,6 +198,27 @@ const getIcon = type => {
 
   .notification {
     min-width: auto;
+  }
+
+  .notification-enter-from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .notification-leave-to {
+    opacity: 0;
+    transform: translateY(100%) scale(0.8);
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 }
 </style>
