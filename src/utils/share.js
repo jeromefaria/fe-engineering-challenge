@@ -136,7 +136,7 @@ export async function sharePokemon(pokemon, isCaught = false) {
     await navigator.clipboard.writeText(fullText);
 
     return { success: true, method: 'clipboard' };
-  } catch (error) {
+  } catch {
     return { success: false, error: SHARE_MESSAGES.ERROR_CLIPBOARD };
   }
 }

@@ -6,20 +6,25 @@
     :aria-label="`Pokemon card for ${pokemon.name}`"
   >
     <!-- 🖼️ Pokemon Image -->
-    <img
-      :src="pokemon.sprites?.front_default || placeholderImage"
-      :alt="`${pokemon.name} sprite`"
-      class="pokemon-image"
-      loading="lazy"
-    />
+    <div class="pokemon-card__image-wrapper">
+      <img
+        :src="pokemon.sprites?.front_default || placeholderImage"
+        :alt="`${pokemon.name} sprite`"
+        class="pokemon-card__image"
+        loading="lazy"
+      />
+    </div>
+
     <!-- 📝 Pokemon Name -->
-    <div class="pokemon-name">{{ pokemon.name }}</div>
+    <h3 class="pokemon-card__name">{{ pokemon.name }}</h3>
+
     <!-- 📊 Pokemon Details -->
-    <div class="pokemon-details">
+    <div class="pokemon-card__details">
       <div><span class="detail-label">Height:</span> {{ pokemon.height }}</div>
       <div><span class="detail-label">Weight:</span> {{ pokemon.weight }}</div>
+
       <!-- 🏷️ Pokemon Types -->
-      <div class="pokemon-types">
+      <div class="pokemon-card__types">
         <span class="detail-label">Types: </span>
         <span v-if="!pokemon.types || pokemon.types.length === 0">Unknown</span>
         <span v-else>
@@ -28,24 +33,27 @@
           </span>
         </span>
       </div>
-      <div v-if="pokemon.caughtAt" class="caught-at-card">
+
+      <div v-if="pokemon.caughtAt" class="pokemon-card__caught-at">
         <span class="detail-label">Caught At:</span>
         {{ formatDate(pokemon.caughtAt) }}
       </div>
     </div>
+
     <!-- 📈 Stats List -->
     <ul class="stat-list" v-if="pokemon.stats && pokemon.stats.length">
       <li v-for="stat in pokemon.stats" :key="stat.stat.name">
-        <span class="stat-label"> {{ formatStatLabel(stat.stat.name) }}: </span>
+        <span class="stat-label">{{ formatStatLabel(stat.stat.name) }}: </span>
         <span class="stat-value">{{ stat.base_stat }}</span>
       </li>
     </ul>
+
     <!-- 🎮 Action buttons container -->
     <div class="button-group">
       <!-- ✅ Catch Button -->
       <button
         v-if="!isCaught"
-        class="btn-primary"
+        class="button button--primary"
         type="button"
         @click="handleCatch"
         data-test="catch-btn"
@@ -53,10 +61,11 @@
       >
         Catch
       </button>
+
       <!-- 🔓 Release Button -->
       <button
         v-else
-        class="btn-secondary"
+        class="button button--secondary"
         type="button"
         @click="handleRelease"
         data-test="release-btn"
@@ -64,9 +73,10 @@
       >
         Release
       </button>
+
       <!-- 📤 Share Button -->
       <button
-        class="btn-share"
+        class="button button--share"
         type="button"
         @click="handleShare"
         data-test="share-btn"
@@ -77,6 +87,7 @@
         Share
       </button>
     </div>
+
     <!-- 💬 Share feedback message -->
     <transition name="fade">
       <div v-if="shareMessage" class="share-message" :class="shareMessageClass">
@@ -87,7 +98,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, ref, computed } from 'vue';
+import { defineProps, defineEmits, computed } from 'vue';
 import placeholderImage from '@/assets/placeholder.png';
 import { useSharePokemon } from '@/composables/useSharePokemon';
 import { useDateFormat } from '@/composables/useDateFormat';
@@ -108,12 +119,3 @@ const handleCatch = () => emit('catch', props.pokemon);
 const handleRelease = () => emit('release', props.pokemon);
 const handleShare = async () => await shareAction(props.pokemon, props.isCaught);
 </script>
-
-<style scoped>
-.caught-at-card {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  font-weight: 500;
-}
-</style>

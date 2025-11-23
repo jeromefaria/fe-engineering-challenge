@@ -347,7 +347,7 @@ describe('csv.js - CSV Export Utility', () => {
 
       const callOrder = [];
 
-      createElementSpy.mockImplementation((...args) => {
+      createElementSpy.mockImplementation(() => {
         callOrder.push('createElement');
         return {
           setAttribute: vi.fn(),

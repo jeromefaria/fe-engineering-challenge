@@ -1,0 +1,255 @@
+/**
+ * SCSS Mixins
+ * Reusable style patterns and utilities
+ */
+
+@use 'variables' as *;
+
+// ===== Responsive Breakpoints =====
+@mixin mobile-sm {
+  @media (max-width: $breakpoint-mobile-sm) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (min-width: #{$breakpoint-mobile-sm + 1px}) and (max-width: $breakpoint-mobile) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: #{$breakpoint-mobile + 1px}) and (max-width: $breakpoint-tablet) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: #{$breakpoint-desktop}) {
+    @content;
+  }
+}
+
+@mixin landscape-mobile {
+  @media (max-height: 600px) and (orientation: landscape) {
+    @content;
+  }
+}
+
+// ===== Dark Theme Mixin =====
+@mixin dark-theme {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) & {
+      @content;
+    }
+  }
+
+  [data-theme='dark'] & {
+    @content;
+  }
+}
+
+// Alternative dark theme for root-level selectors
+@mixin dark-theme-root {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      @content;
+    }
+  }
+
+  [data-theme='dark'] {
+    @content;
+  }
+}
+
+// ===== Focus Visible =====
+@mixin focus-visible {
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+    border-radius: $radius-sm;
+    @content;
+  }
+}
+
+// Enhanced focus with box shadow
+@mixin focus-ring {
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(59, 76, 202, 0.1);
+    @content;
+  }
+}
+
+// ===== Card Base =====
+@mixin card-base {
+  background: var(--gradient-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: $radius-xl;
+  box-shadow: var(--shadow-md);
+  transition: all $transition-normal;
+  backdrop-filter: blur(10px);
+}
+
+@mixin card-hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--color-border);
+}
+
+// ===== Button Base =====
+@mixin button-base {
+  padding: $spacing-sm $spacing-md;
+  border: none;
+  border-radius: $radius-md;
+  font-size: 0.9375rem;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  box-shadow: var(--shadow-xs);
+  position: relative;
+  overflow: hidden;
+}
+
+@mixin button-hover-effect {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    transform: translate(-50%, -50%);
+    transition:
+      width 0.6s,
+      height 0.6s;
+  }
+
+  &:hover::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// ===== Typography =====
+@mixin heading($size: 1.25rem, $weight: $font-weight-bold) {
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $line-height-tight;
+  color: var(--color-text);
+}
+
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-capitalize {
+  text-transform: capitalize;
+}
+
+// ===== Flexbox Utilities =====
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// ===== Positioning =====
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@mixin absolute-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+// ===== Accessibility =====
+@mixin sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// ===== Image Background =====
+@mixin image-background {
+  background: var(--image-bg);
+  border-radius: $radius-lg;
+  transition: transform $transition-normal;
+}
+
+// ===== Scrollbar Styling =====
+@mixin custom-scrollbar($width: 8px, $track-color: transparent, $thumb-color: var(--color-border)) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $track-color;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $thumb-color;
+    border-radius: $radius-full;
+
+    &:hover {
+      background: var(--color-border-focus);
+    }
+  }
+}

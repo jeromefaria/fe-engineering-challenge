@@ -49,7 +49,7 @@ export function useTheme() {
    * Set theme preference
    * @param {string} newTheme - 'light', 'dark', or 'auto'
    */
-  const setTheme = (newTheme) => {
+  const setTheme = newTheme => {
     if (!['light', 'dark', 'auto'].includes(newTheme)) {
       console.warn(`[useTheme] Invalid theme: ${newTheme}`);
       return;
@@ -104,6 +104,6 @@ export function useTheme() {
     effectiveTheme,
     setTheme,
     toggleTheme,
-    cycleTheme,
+    cycleTheme
   };
 }

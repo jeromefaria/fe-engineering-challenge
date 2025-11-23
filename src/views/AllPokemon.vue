@@ -109,7 +109,6 @@ import { useNotification } from '@/composables/useNotification';
 const store = usePokedexStore();
 const { showError, showSuccess, showInfo } = useNotification();
 
-const error = ref('');
 const searchTerm = ref('');
 const filterType = ref('');
 const minHeight = ref(null);
@@ -166,7 +165,7 @@ const retryFetch = async () => {
   try {
     await store.fetchAllPokemon(true); // Force refresh
     showSuccess('Data loaded successfully!');
-  } catch (err) {
+  } catch {
     // Error is already handled by the store
   }
 };

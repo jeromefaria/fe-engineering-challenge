@@ -4,7 +4,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 
 import App from './App.vue';
 import router from './router';
-import '@/assets/styles.css';
+import '@/assets/styles/main.scss';
 
 const app = createApp(App);
 const pinia = createPinia();

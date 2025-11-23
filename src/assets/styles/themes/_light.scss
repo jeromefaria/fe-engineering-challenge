@@ -1,0 +1,51 @@
+/**
+ * Light Theme
+ * Default color palette and theme values
+ */
+
+:root {
+  // Primary Palette
+  --color-primary: var(--pokemon-red);
+  --color-primary-hover: var(--pokemon-red-dark);
+  --color-secondary: #5a6c7d;
+  --color-accent: var(--pokemon-yellow);
+  --color-success: #48bb78;
+  --color-info: var(--pokemon-blue);
+
+  // Backgrounds & Surfaces
+  --color-background: #f7f9fc;
+  --color-background-alt: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --gradient-background: linear-gradient(135deg, #f7f9fc 0%, #e8eef7 100%);
+  --gradient-card: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%);
+
+  // Borders
+  --color-border: rgba(59, 76, 202, 0.12);
+  --color-border-light: rgba(59, 76, 202, 0.08);
+  --color-border-focus: var(--pokemon-blue);
+
+  // Text
+  --color-text: #1a202c;
+  --color-text-secondary: #4a5568;
+  --color-text-muted: #5a6c7d;
+  --color-text-inverse: #ffffff;
+
+  // Semantic Colors
+  --color-label-primary: #2d7a9b;
+  --color-label-stat: #805ad5;
+
+  // Component Specific
+  --input-background: #f7fafc;
+  --input-border: rgba(59, 76, 202, 0.15);
+  --table-header-bg: #f8fafb;
+  --table-row-hover: rgba(59, 76, 202, 0.04);
+  --image-bg: linear-gradient(135deg, #f0f4f8 0%, #e8eef7 100%);
+
+  // Shadows - Elevated, modern
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 4px rgba(59, 76, 202, 0.08);
+  --shadow-md: 0 4px 12px rgba(59, 76, 202, 0.12);
+  --shadow-lg: 0 8px 24px rgba(59, 76, 202, 0.16);
+  --shadow-xl: 0 12px 40px rgba(59, 76, 202, 0.2);
+}

@@ -33,7 +33,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useNetworkStatus } from '@/composables/useNetworkStatus';
 import { useOfflineQueue } from '@/utils/offlineQueue';
 
-const { isOnline, connectionType, effectiveType } = useNetworkStatus();
+const { isOnline, effectiveType } = useNetworkStatus();
 const { size, subscribe } = useOfflineQueue();
 
 const showIndicator = ref(false);

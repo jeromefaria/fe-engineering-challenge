@@ -9,7 +9,13 @@
         <span class="count-label">Pokémon caught</span>
       </div>
     </div>
-    <div class="progress-bar-container" role="progressbar" :aria-valuenow="percentage" aria-valuemin="0" aria-valuemax="100">
+    <div
+      class="progress-bar-container"
+      role="progressbar"
+      :aria-valuenow="percentage"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
       <div class="progress-bar-fill" :style="{ width: `${percentage}%` }">
         <span class="progress-percentage">{{ percentage }}%</span>
       </div>

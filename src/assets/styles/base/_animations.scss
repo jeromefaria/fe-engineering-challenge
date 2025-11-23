@@ -1,0 +1,27 @@
+/**
+ * Animations
+ * Keyframe animations and transitions
+ */
+
+@use '../abstracts/variables' as *;
+
+// Spinner animation
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+// Fade transitions (used by Vue)
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity $transition-normal;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

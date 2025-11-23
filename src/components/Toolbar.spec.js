@@ -103,8 +103,8 @@ describe('ToolBar.vue', () => {
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
 
-      expect(gridBtn.classes()).toContain('active');
-      expect(tableBtn.classes()).not.toContain('active');
+      expect(gridBtn.classes()).toContain('view-toggle__btn--active');
+      expect(tableBtn.classes()).not.toContain('view-toggle__btn--active');
     });
 
     it('marks table button as active when currentView is table', () => {
@@ -115,8 +115,8 @@ describe('ToolBar.vue', () => {
       const gridBtn = wrapper.find('[data-test="view-grid-btn"]');
       const tableBtn = wrapper.find('[data-test="view-table-btn"]');
 
-      expect(gridBtn.classes()).not.toContain('active');
-      expect(tableBtn.classes()).toContain('active');
+      expect(gridBtn.classes()).not.toContain('view-toggle__btn--active');
+      expect(tableBtn.classes()).toContain('view-toggle__btn--active');
     });
 
     it('emits view-change event when grid button is clicked', async () => {

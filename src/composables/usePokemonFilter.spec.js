@@ -364,9 +364,7 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
   describe('Caught Date Filtering', () => {
     it('filters pokemon caught today', () => {
       const today = new Date().toISOString();
-      const pokemonWithTodayDate = [
-        { ...mockPokemonList[0], caughtAt: today }
-      ];
+      const pokemonWithTodayDate = [{ ...mockPokemonList[0], caughtAt: today }];
       const pokemonList = ref([...pokemonWithTodayDate, ...mockPokemonList.slice(1)]);
       const searchTerm = ref('');
       const filterType = ref('');
@@ -393,9 +391,7 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
 
       thisWeek.setDate(thisWeek.getDate() - 3);
 
-      const pokemonWithRecentDate = [
-        { ...mockPokemonList[0], caughtAt: thisWeek.toISOString() }
-      ];
+      const pokemonWithRecentDate = [{ ...mockPokemonList[0], caughtAt: thisWeek.toISOString() }];
       const pokemonList = ref([...pokemonWithRecentDate, ...mockPokemonList.slice(1)]);
       const searchTerm = ref('');
       const filterType = ref('');
@@ -422,9 +418,7 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
 
       thisMonth.setDate(thisMonth.getDate() - 15);
 
-      const pokemonWithRecentDate = [
-        { ...mockPokemonList[0], caughtAt: thisMonth.toISOString() }
-      ];
+      const pokemonWithRecentDate = [{ ...mockPokemonList[0], caughtAt: thisMonth.toISOString() }];
       const pokemonList = ref([...pokemonWithRecentDate, ...mockPokemonList.slice(1)]);
       const searchTerm = ref('');
       const filterType = ref('');

@@ -1,0 +1,39 @@
+/**
+ * Layout - Grid
+ * Grid system and container layouts
+ */
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// Grid layout for Pokemon cards
+.grid,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: $spacing-lg;
+  justify-items: center;
+  padding: $spacing-sm;
+
+  @include mobile-sm {
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
+    padding: $spacing-sm;
+  }
+
+  @include mobile {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    padding: $spacing-sm;
+  }
+
+  @include tablet {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+
+  @include desktop {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.75rem;
+  }
+}

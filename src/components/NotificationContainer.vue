@@ -141,38 +141,22 @@ const getIcon = type => {
 /* Notification types */
 .notification-error {
   border-left-color: var(--color-primary);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    var(--color-surface-elevated) 100%
-  );
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
 }
 
 .notification-success {
   border-left-color: var(--color-success);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    var(--color-surface-elevated) 100%
-  );
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
 }
 
 .notification-warning {
   border-left-color: var(--pokemon-yellow);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    var(--color-surface-elevated) 100%
-  );
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
 }
 
 .notification-info {
   border-left-color: var(--color-info);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    var(--color-surface-elevated) 100%
-  );
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
 }
 
 /* Animations */

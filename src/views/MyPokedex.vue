@@ -287,7 +287,7 @@ const handleShare = async pokemon => {
     setTimeout(() => {
       shareMessages[pokemon.name] = '';
     }, 3000);
-  } catch (error) {
+  } catch {
     shareMessages[pokemon.name] = 'Failed to share';
     shareMessageClasses[pokemon.name] = 'error';
     setTimeout(() => {

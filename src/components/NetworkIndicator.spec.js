@@ -298,7 +298,7 @@ describe('NetworkIndicator.vue', () => {
     it('exposes effectiveType from composable', () => {
       effectiveType.value = 'slow-2g';
 
-      const wrapper = mount(NetworkIndicator);
+      mount(NetworkIndicator);
 
       expect(effectiveType.value).toBe('slow-2g');
     });
@@ -306,7 +306,7 @@ describe('NetworkIndicator.vue', () => {
     it('exposes connectionType from composable', () => {
       connectionType.value = '4g';
 
-      const wrapper = mount(NetworkIndicator);
+      mount(NetworkIndicator);
 
       expect(connectionType.value).toBe('4g');
     });

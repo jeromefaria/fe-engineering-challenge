@@ -1,0 +1,35 @@
+/**
+ * Main SCSS Entry Point
+ * Pokédex Progressive Web App
+ * Imports all SCSS partials in the correct order
+ */
+
+// ===== Abstracts =====
+// Variables and mixins - no CSS output
+@use 'abstracts/variables';
+@use 'abstracts/mixins';
+
+// ===== Themes =====
+// CSS custom properties for theming
+@forward 'themes/light';
+@forward 'themes/dark';
+
+// ===== Base =====
+// Reset, typography, and foundational styles
+@forward 'base/typography';
+@forward 'base/reset';
+@forward 'base/accessibility';
+@forward 'base/animations';
+
+// ===== Layout =====
+// Grid systems and layout utilities
+@forward 'layout/grid';
+
+// ===== Components =====
+// Component-specific styles
+@forward 'components/buttons';
+@forward 'components/forms';
+@forward 'components/toolbar';
+@forward 'components/pokemon-card';
+@forward 'components/pokemon-table';
+@forward 'components/loading';

@@ -3,11 +3,11 @@
  * Tests notification display and dismissal
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import NotificationContainer from './NotificationContainer.vue';
-import { useNotification, NOTIFICATION_TYPES } from '@/composables/useNotification';
+import { useNotification } from '@/composables/useNotification';
 
 describe('NotificationContainer.vue', () => {
   let notificationSystem;

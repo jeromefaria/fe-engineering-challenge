@@ -55,7 +55,7 @@ export const useSharePokemon = () => {
         // ❌ Error feedback
         showShareMessage(result.error || SHARE_MESSAGES.ERROR_FAILED, 'error');
       }
-    } catch (error) {
+    } catch {
       // 🚨 Unexpected error
       showShareMessage(SHARE_MESSAGES.ERROR_FAILED, 'error');
     }

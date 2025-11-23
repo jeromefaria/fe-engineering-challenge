@@ -36,13 +36,13 @@ describe('PokemonCard', () => {
       const options = { props: { pokemon: mockPokemon, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
 
-      expect(wrapper.find('.pokemon-name').text()).toBe('bulbasaur');
+      expect(wrapper.find('.pokemon-card__name').text()).toBe('bulbasaur');
     });
 
     it('renders pokemon image with correct src', () => {
       const options = { props: { pokemon: mockPokemon, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const img = wrapper.find('.pokemon-image');
+      const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('src')).toBe('https://example.com/bulbasaur.png');
       expect(img.attributes('alt')).toBe('bulbasaur sprite');
@@ -51,7 +51,7 @@ describe('PokemonCard', () => {
     it('renders pokemon details correctly', () => {
       const options = { props: { pokemon: mockPokemon, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const details = wrapper.find('.pokemon-details').text();
+      const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('Height: 7');
       expect(details).toContain('Weight: 69');
@@ -76,7 +76,7 @@ describe('PokemonCard', () => {
       const pokemonNoSprite = { ...mockPokemon, sprites: null };
       const options = { props: { pokemon: pokemonNoSprite, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const img = wrapper.find('.pokemon-image');
+      const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('src')).toContain('placeholder');
     });
@@ -86,9 +86,9 @@ describe('PokemonCard', () => {
       const options = { props: { pokemon: pokemonWithCaughtAt, isCaught: true } };
       const wrapper = mount(PokemonCard, options);
 
-      expect(wrapper.find('.caught-at-card').exists()).toBe(true);
-      expect(wrapper.find('.caught-at-card').text()).toContain('Caught At:');
-      expect(wrapper.find('.caught-at-card').text()).toContain('2025');
+      expect(wrapper.find('.pokemon-card__caught-at').exists()).toBe(true);
+      expect(wrapper.find('.pokemon-card__caught-at').text()).toContain('Caught At:');
+      expect(wrapper.find('.pokemon-card__caught-at').text()).toContain('2025');
     });
   });
 
@@ -329,7 +329,7 @@ describe('PokemonCard', () => {
     it('has proper alt text for image', () => {
       const options = { props: { pokemon: mockPokemon, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const img = wrapper.find('.pokemon-image');
+      const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('alt')).toBe('bulbasaur sprite');
     });
@@ -337,7 +337,7 @@ describe('PokemonCard', () => {
     it('uses lazy loading for images', () => {
       const options = { props: { pokemon: mockPokemon, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const img = wrapper.find('.pokemon-image');
+      const img = wrapper.find('.pokemon-card__image');
 
       expect(img.attributes('loading')).toBe('lazy');
     });
@@ -364,7 +364,7 @@ describe('PokemonCard', () => {
       const pokemonNoTypes = { ...mockPokemon, types: null };
       const options = { props: { pokemon: pokemonNoTypes, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const details = wrapper.find('.pokemon-details').text();
+      const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('Types:');
       expect(details).toContain('Unknown');
@@ -374,7 +374,7 @@ describe('PokemonCard', () => {
       const pokemonEmptyTypes = { ...mockPokemon, types: [] };
       const options = { props: { pokemon: pokemonEmptyTypes, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const details = wrapper.find('.pokemon-details').text();
+      const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('Types:');
     });
@@ -383,7 +383,7 @@ describe('PokemonCard', () => {
       const pokemonSingleType = { ...mockPokemon, types: [{ type: { name: 'electric' } }] };
       const options = { props: { pokemon: pokemonSingleType, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const details = wrapper.find('.pokemon-details').text();
+      const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('electric');
       expect(details).not.toContain(',');
@@ -454,7 +454,7 @@ describe('PokemonCard', () => {
       const options = { props: { pokemon: pokemonNoName, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
 
-      expect(wrapper.find('.pokemon-name').text()).toBe('');
+      expect(wrapper.find('.pokemon-card__name').text()).toBe('');
     });
 
     it('handles very long pokemon names', () => {
@@ -465,7 +465,7 @@ describe('PokemonCard', () => {
       const options = { props: { pokemon: pokemonLongName, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
 
-      expect(wrapper.find('.pokemon-name').text()).toBe(
+      expect(wrapper.find('.pokemon-card__name').text()).toBe(
         'verylongpokemonnamethatexceedsnormallength'
       );
     });
@@ -481,7 +481,7 @@ describe('PokemonCard', () => {
       };
       const options = { props: { pokemon: pokemonManyTypes, isCaught: false } };
       const wrapper = mount(PokemonCard, options);
-      const details = wrapper.find('.pokemon-details').text();
+      const details = wrapper.find('.pokemon-card__details').text();
 
       expect(details).toContain('type1');
       expect(details).toContain('type2');
@@ -514,9 +514,9 @@ describe('PokemonCard', () => {
       const wrapper = mount(PokemonCard, options);
 
       expect(wrapper.find('.pokemon-card').exists()).toBe(true);
-      expect(wrapper.find('.pokemon-image').exists()).toBe(true);
-      expect(wrapper.find('.pokemon-name').exists()).toBe(true);
-      expect(wrapper.find('.pokemon-details').exists()).toBe(true);
+      expect(wrapper.find('.pokemon-card__image').exists()).toBe(true);
+      expect(wrapper.find('.pokemon-card__name').exists()).toBe(true);
+      expect(wrapper.find('.pokemon-card__details').exists()).toBe(true);
       expect(wrapper.find('.button-group').exists()).toBe(true);
     });
 
@@ -524,14 +524,14 @@ describe('PokemonCard', () => {
       const optionsNotCaught = { props: { pokemon: mockPokemon, isCaught: false } };
       const wrapperNotCaught = mount(PokemonCard, optionsNotCaught);
 
-      expect(wrapperNotCaught.find('.btn-primary').exists()).toBe(true);
-      expect(wrapperNotCaught.find('.btn-share').exists()).toBe(true);
+      expect(wrapperNotCaught.find('.button--primary').exists()).toBe(true);
+      expect(wrapperNotCaught.find('.button--share').exists()).toBe(true);
 
       const optionsCaught = { props: { pokemon: mockPokemon, isCaught: true } };
       const wrapperCaught = mount(PokemonCard, optionsCaught);
 
-      expect(wrapperCaught.find('.btn-secondary').exists()).toBe(true);
-      expect(wrapperCaught.find('.btn-share').exists()).toBe(true);
+      expect(wrapperCaught.find('.button--secondary').exists()).toBe(true);
+      expect(wrapperCaught.find('.button--share').exists()).toBe(true);
     });
 
     it('applies fade transition to share message', () => {

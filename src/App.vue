@@ -50,7 +50,7 @@ const themeLabel = computed(() => {
   const labels = {
     light: 'Light',
     dark: 'Dark',
-    auto: 'Auto',
+    auto: 'Auto'
   };
   return labels[theme.value] || theme.value;
 });

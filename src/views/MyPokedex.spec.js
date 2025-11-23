@@ -241,6 +241,9 @@ describe('MyPokedex.vue', () => {
     await selects[0].setValue('fire');
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
+
+    // Verify filter was applied
+    expect(selects[0].element.value).toBe('fire');
   });
 
   it('sorts Pokémon by height descending', async () => {

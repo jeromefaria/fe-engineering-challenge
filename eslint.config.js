@@ -11,7 +11,7 @@ export default defineConfig([
     files: ['**/*.{js,mjs,jsx,vue}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/dev-dist/**']),
 
   {
     languageOptions: {
@@ -26,7 +26,12 @@ export default defineConfig([
   
   {
     ...pluginVitest.configs.recommended,
-    files: ['src/**/__tests__/*'],
+    files: ['**/*.spec.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
   },
   skipFormatting,
 ])
