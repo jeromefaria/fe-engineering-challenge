@@ -51,6 +51,8 @@
 .select {
   @extend .input;
   cursor: pointer;
+  flex-shrink: 1;
+  min-width: 90px;
 
   @include mobile-sm {
     width: 100%;
@@ -58,7 +60,7 @@
 
   @include mobile {
     flex: 1 1 auto;
-    min-width: 140px;
+    min-width: 120px;
   }
 }
 
@@ -129,10 +131,6 @@
 
 .notes-textarea {
   @extend .textarea;
-}
-
-.notes-input {
-  @extend .textarea--notes;
 }
 
 .select-checkbox {

@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for NetworkIndicator Component
- * Tests network status indicator with queue monitoring
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { ref, nextTick } from 'vue';

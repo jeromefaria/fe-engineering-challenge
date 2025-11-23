@@ -29,6 +29,7 @@
   background: var(--color-surface);
   border-radius: $radius-lg;
   overflow: hidden;
+  table-layout: auto;
 
   // Table Head
   thead {
@@ -37,14 +38,19 @@
   }
 
   th {
-    padding: 1rem 0.875rem;
+    padding: 0.75rem 0.5rem;
     text-align: left;
     font-weight: $font-weight-bold;
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     color: var(--color-text);
     white-space: nowrap;
     letter-spacing: 0.025em;
     text-transform: uppercase;
+
+    @include tablet {
+      padding: 0.625rem 0.375rem;
+      font-size: 0.6875rem;
+    }
   }
 
   // Table Body
@@ -65,75 +71,155 @@
   }
 
   td {
-    padding: 0.875rem;
-    font-size: 0.9375rem;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.875rem;
     color: var(--color-text);
+
+    @include tablet {
+      padding: 0.625rem 0.375rem;
+      font-size: 0.8125rem;
+    }
   }
 }
 
 // Cell Types
 .image-cell {
-  width: 60px;
+  width: 50px;
   text-align: center;
+  padding-left: 0.5rem !important;
+  padding-right: 0.25rem !important;
+
+  @include tablet {
+    width: 44px;
+  }
 }
 
 .pokemon-sprite {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
   border-radius: $radius-md;
   background: var(--image-bg);
   padding: 0.25rem;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
+
+  @include tablet {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .name-cell {
   font-weight: $font-weight-bold;
   @include text-capitalize;
   color: var(--color-text);
-  min-width: 120px;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  max-width: 100px;
+
+  @include tablet {
+    font-size: 0.875rem;
+    max-width: 80px;
+  }
 }
 
 .stat-cell {
   text-align: center;
   font-family: $font-mono;
-  min-width: 60px;
   font-weight: $font-weight-semibold;
   color: var(--color-text-secondary);
+  width: 45px;
+  padding-left: 0.25rem !important;
+  padding-right: 0.25rem !important;
+
+  @include tablet {
+    width: 38px;
+    font-size: 0.75rem;
+  }
 }
 
 .types-cell {
-  min-width: 120px;
+  max-width: 110px;
+
+  @include tablet {
+    max-width: 90px;
+  }
 }
 
 .type-badge {
   @include text-capitalize;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--color-label-primary);
   font-weight: $font-weight-semibold;
+
+  @include tablet {
+    font-size: 0.75rem;
+  }
 }
 
 .date-cell {
   white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--color-text-secondary);
-  min-width: 100px;
   font-weight: $font-weight-medium;
+
+  @include tablet {
+    font-size: 0.75rem;
+  }
 }
 
 .notes-cell {
-  min-width: 150px;
+  max-width: 140px;
+
+  @include tablet {
+    max-width: 100px;
+  }
 }
 
 .actions-cell {
-  min-width: 140px;
   position: relative;
+  width: 100px;
+
+  @include tablet {
+    width: 85px;
+  }
 }
 
 .action-buttons {
   display: flex;
-  gap: $spacing-sm;
+  gap: $spacing-xs;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+// Notes Input (textarea)
+.notes-input {
+  width: 100%;
+  min-height: 50px;
+  max-height: 80px;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: $radius-sm;
+  font-size: 0.8125rem;
+  font-family: $font-primary;
+  color: var(--color-text);
+  background: var(--color-surface);
+  resize: vertical;
+  transition: border-color $transition-fast;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.6;
+  }
+
+  @include tablet {
+    min-height: 44px;
+    max-height: 60px;
+    padding: 0.25rem 0.375rem;
+    font-size: 0.75rem;
+  }
 }

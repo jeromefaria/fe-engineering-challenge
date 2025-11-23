@@ -59,13 +59,7 @@
           <td class="stat-cell">{{ pokemon.height }}</td>
           <td class="stat-cell">{{ pokemon.weight }}</td>
           <td class="types-cell">
-            <span
-              v-for="(typeObj, idx) in pokemon.types"
-              :key="typeObj.type.name"
-              class="type-badge"
-            >
-              {{ typeObj.type.name }}<span v-if="idx !== pokemon.types.length - 1">, </span>
-            </span>
+            <PokemonTypesList :types="pokemon.types || []" variant="badge" />
           </td>
           <td class="stat-cell">{{ getStat(pokemon, 'hp') }}</td>
           <td class="stat-cell">{{ getStat(pokemon, 'attack') }}</td>
@@ -135,11 +129,13 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed, reactive } from 'vue';
+import { defineProps, defineEmits, computed } from 'vue';
 import placeholderImage from '@/assets/placeholder.png';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useSharePokemon } from '@/composables/useSharePokemon';
+import { useShareMessages } from '@/composables/useShareMessages';
 import ShareIcon from '@/components/icons/ShareIcon.vue';
+import PokemonTypesList from '@/components/PokemonTypesList.vue';
 
 defineOptions({ name: 'PokemonTable' });
 
@@ -148,7 +144,6 @@ const props = defineProps({
     type: Array,
     required: true,
     validator: value => {
-      // Ensure all items have required pokemon properties
       return value.every(
         item => item && typeof item === 'object' && 'name' in item && 'id' in item
       );
@@ -178,7 +173,6 @@ const props = defineProps({
     type: Array,
     default: () => [],
     validator: value => {
-      // Ensure all items are strings
       return value.every(item => typeof item === 'string');
     }
   }
@@ -194,37 +188,33 @@ const emit = defineEmits([
 
 const { formatDate } = useDateFormat();
 const { shareMessage, shareMessageClass, handleShare: shareAction } = useSharePokemon();
+const { shareMessages, shareMessageClasses, handleShare: handleShareMessage } = useShareMessages();
 
-// Map share messages per pokemon for table view
-const shareMessages = reactive({});
-const shareMessageClasses = reactive({});
+const allSelected = computed(
+  () =>
+    props.pokemonList.length > 0 &&
+    props.pokemonList.every(({ name }) => props.selectedPokemonNames.includes(name))
+);
 
-const allSelected = computed(() => {
-  if (props.pokemonList.length === 0) return false;
+const pokemonStatsMap = computed(() =>
+  props.pokemonList.reduce((acc, pokemon) => {
+    acc[pokemon.name] =
+      pokemon.stats?.reduce((statsAcc, { stat, base_stat }) => {
+        statsAcc[stat.name] = base_stat;
+        return statsAcc;
+      }, {}) ?? {};
+    return acc;
+  }, {})
+);
 
-  return props.pokemonList.every(p => props.selectedPokemonNames.includes(p.name));
-});
+const isPokemonCaught = pokemonName =>
+  Object.keys(props.caughtPokemonMap).length > 0
+    ? !!props.caughtPokemonMap[pokemonName]
+    : props.isCaught;
 
-const isPokemonCaught = pokemonName => {
-  // If caughtPokemonMap is provided, use it for per-pokemon status
-  if (Object.keys(props.caughtPokemonMap).length > 0) {
-    return !!props.caughtPokemonMap[pokemonName];
-  }
+const getStat = (pokemon, statName) => pokemonStatsMap.value[pokemon.name]?.[statName] ?? '-';
 
-  // Otherwise fall back to the single isCaught prop (for MyPokedex where all are caught)
-  return props.isCaught;
-};
-
-const getStat = (pokemon, statName) => {
-  const stat = pokemon.stats?.find(s => s.stat.name === statName);
-
-  return stat ? stat.base_stat : '-';
-};
-
-const formatDateOrDash = dateString => {
-  const formatted = formatDate(dateString);
-  return formatted || '-';
-};
+const formatDateOrDash = dateString => formatDate(dateString) || '-';
 
 const isSelected = pokemonName => props.selectedPokemonNames.includes(pokemonName);
 const toggleSelection = pokemonName => emit('toggle-selection', pokemonName);
@@ -232,25 +222,8 @@ const toggleSelectAll = () => emit('toggle-select-all');
 const handleCatch = pokemon => emit('catch', pokemon);
 const handleRelease = pokemonName => emit('release', pokemonName);
 const handleNotesUpdate = (pokemonName, notes) => emit('update-notes', pokemonName, notes);
-
-const handleShare = async pokemon => {
-  // Use the composable's share action and manage per-pokemon messages for table view
-  try {
-    await shareAction(pokemon, props.isCaught);
-    // Copy the message from composable to per-pokemon tracking
-    shareMessages[pokemon.name] = shareMessage.value;
-    shareMessageClasses[pokemon.name] = shareMessageClass.value;
-    setTimeout(() => {
-      shareMessages[pokemon.name] = '';
-    }, 3000);
-  } catch {
-    shareMessages[pokemon.name] = 'Failed to share';
-    shareMessageClasses[pokemon.name] = 'error';
-    setTimeout(() => {
-      shareMessages[pokemon.name] = '';
-    }, 3000);
-  }
-};
+const handleShare = pokemon =>
+  handleShareMessage(pokemon, shareAction, { shareMessage, shareMessageClass }, props.isCaught);
 </script>
 
 <style scoped>

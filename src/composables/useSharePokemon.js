@@ -45,18 +45,16 @@ export const useSharePokemon = () => {
       const result = await sharePokemon(pokemon, isCaught);
 
       if (result.success) {
-        // ✅ Success feedback
         const message =
           result.method === 'native'
             ? SHARE_MESSAGES.SUCCESS_NATIVE
             : SHARE_MESSAGES.SUCCESS_CLIPBOARD;
         showShareMessage(message, 'success');
       } else {
-        // ❌ Error feedback
         showShareMessage(result.error || SHARE_MESSAGES.ERROR_FAILED, 'error');
       }
     } catch {
-      // 🚨 Unexpected error
+      // Catch any unexpected errors from share utility and show generic error message
       showShareMessage(SHARE_MESSAGES.ERROR_FAILED, 'error');
     }
   };
@@ -74,9 +72,7 @@ export const useSharePokemon = () => {
     shareMessageClass.value = type;
 
     // ⏱️ Auto-hide message after duration
-    setTimeout(() => {
-      shareMessage.value = '';
-    }, TIMINGS.SHARE_MESSAGE_DURATION);
+    setTimeout(() => (shareMessage.value = ''), TIMINGS.SHARE_MESSAGE_DURATION);
   };
 
   return {

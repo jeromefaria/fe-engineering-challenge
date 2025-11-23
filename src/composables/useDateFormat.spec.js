@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for useDateFormat Composable
- * Tests date formatting utilities
- */
-
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useDateFormat } from './useDateFormat';
 
@@ -172,7 +167,6 @@ describe('useDateFormat.js - Date Formatting Composable', () => {
     it('handles dates at end of month', () => {
       const result = dateFormatter.formatDate('2024-06-30T12:00:00Z');
 
-      // Date may vary due to timezone, so accept either Jun 30 or Jul 1
       expect(result).toMatch(/Jun|Jul/);
       expect(result).toContain('2024');
     });

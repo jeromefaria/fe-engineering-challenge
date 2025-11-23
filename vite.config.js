@@ -45,7 +45,6 @@ export default defineConfig({
         clientsClaim: true,
         runtimeCaching: [
           {
-            // Cache PokéAPI list and type endpoints with NetworkFirst for freshness
             urlPattern: /^https:\/\/pokeapi\.co\/api\/v2\/(pokemon\?|type$)/i,
             handler: 'NetworkFirst',
             options: {
@@ -53,7 +52,7 @@ export default defineConfig({
               networkTimeoutSeconds: 5,
               expiration: {
                 maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 // 1 day
+                maxAgeSeconds: 60 * 60 * 24
               },
               cacheableResponse: {
                 statuses: [0, 200]
@@ -61,40 +60,33 @@ export default defineConfig({
             }
           },
           {
-            // Cache individual Pokémon details with CacheFirst for better offline support
             urlPattern: /^https:\/\/pokeapi\.co\/api\/v2\/pokemon\/[^/]+$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'pokeapi-details-cache',
               expiration: {
                 maxEntries: 300,
-                maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+                maxAgeSeconds: 60 * 60 * 24 * 30
               },
               cacheableResponse: {
                 statuses: [0, 200]
               },
               plugins: [
                 {
-                  cacheWillUpdate: async ({ response }) => {
-                    // Only cache successful responses
-                    if (response && response.status === 200) {
-                      return response;
-                    }
-                    return null;
-                  }
+                  cacheWillUpdate: async ({ response }) =>
+                    response?.status === 200 ? response : null
                 }
               ]
             }
           },
           {
-            // Cache Pokémon sprites with CacheFirst and long expiration
             urlPattern: /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/.*/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'pokemon-images-cache',
               expiration: {
                 maxEntries: 500,
-                maxAgeSeconds: 60 * 60 * 24 * 90 // 90 days
+                maxAgeSeconds: 60 * 60 * 24 * 90
               },
               cacheableResponse: {
                 statuses: [0, 200]
@@ -102,14 +94,13 @@ export default defineConfig({
             }
           },
           {
-            // Cache Google Fonts with StaleWhileRevalidate
             urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'google-fonts-cache',
               expiration: {
                 maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
+                maxAgeSeconds: 60 * 60 * 24 * 365
               },
               cacheableResponse: {
                 statuses: [0, 200]
@@ -130,22 +121,18 @@ export default defineConfig({
     }
   },
   build: {
-    // Enable minification with esbuild for faster builds
     minify: 'esbuild',
-    // CSS code splitting
     cssCodeSplit: true,
-    // Optimize chunk size
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor': ['vue', 'pinia'],
-          'pokemon-api': ['./src/api/pokemon.api.js']
+          'vue-vendor': ['vue', 'vue-router'],
+          'state-vendor': ['pinia', 'pinia-plugin-persistedstate'],
+          'http-vendor': ['axios']
         }
       }
     },
-    // Target modern browsers for better optimization
     target: 'esnext',
-    // Source maps for debugging
     sourcemap: false
   }
 })

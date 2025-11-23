@@ -1,8 +1,3 @@
-/**
- * 🧪 Pokemon Filter Composable Tests
- * Tests for filtering and sorting Pokémon lists
- */
-
 import { describe, it, expect } from 'vitest';
 import { ref } from 'vue';
 import { usePokemonFilter } from './usePokemonFilter';
@@ -272,95 +267,6 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
     });
   });
 
-  describe('Height Filtering', () => {
-    it('filters by minimum height', () => {
-      const pokemonList = ref(mockPokemonList);
-      const searchTerm = ref('');
-      const filterType = ref('');
-      const sortKey = ref('');
-      const sortOrder = ref('asc');
-      const minHeight = ref(6);
-
-      const { filteredAndSortedPokemon } = usePokemonFilter(
-        pokemonList,
-        searchTerm,
-        filterType,
-        sortKey,
-        sortOrder,
-        minHeight
-      );
-
-      expect(filteredAndSortedPokemon.value).toHaveLength(2);
-      expect(filteredAndSortedPokemon.value.every(p => p.height >= 6)).toBe(true);
-    });
-
-    it('filters by maximum height', () => {
-      const pokemonList = ref(mockPokemonList);
-      const searchTerm = ref('');
-      const filterType = ref('');
-      const sortKey = ref('');
-      const sortOrder = ref('asc');
-      const minHeight = ref(null);
-      const maxHeight = ref(5);
-
-      const { filteredAndSortedPokemon } = usePokemonFilter(
-        pokemonList,
-        searchTerm,
-        filterType,
-        sortKey,
-        sortOrder,
-        minHeight,
-        maxHeight
-      );
-
-      expect(filteredAndSortedPokemon.value).toHaveLength(2);
-      expect(filteredAndSortedPokemon.value.every(p => p.height <= 5)).toBe(true);
-    });
-
-    it('filters by height range', () => {
-      const pokemonList = ref(mockPokemonList);
-      const searchTerm = ref('');
-      const filterType = ref('');
-      const sortKey = ref('');
-      const sortOrder = ref('asc');
-      const minHeight = ref(5);
-      const maxHeight = ref(6);
-
-      const { filteredAndSortedPokemon } = usePokemonFilter(
-        pokemonList,
-        searchTerm,
-        filterType,
-        sortKey,
-        sortOrder,
-        minHeight,
-        maxHeight
-      );
-
-      expect(filteredAndSortedPokemon.value).toHaveLength(2);
-      expect(filteredAndSortedPokemon.value.every(p => p.height >= 5 && p.height <= 6)).toBe(true);
-    });
-
-    it('handles empty string as height filter', () => {
-      const pokemonList = ref(mockPokemonList);
-      const searchTerm = ref('');
-      const filterType = ref('');
-      const sortKey = ref('');
-      const sortOrder = ref('asc');
-      const minHeight = ref('');
-
-      const { filteredAndSortedPokemon } = usePokemonFilter(
-        pokemonList,
-        searchTerm,
-        filterType,
-        sortKey,
-        sortOrder,
-        minHeight
-      );
-
-      expect(filteredAndSortedPokemon.value).toHaveLength(4);
-    });
-  });
-
   describe('Caught Date Filtering', () => {
     it('filters pokemon caught today', () => {
       const today = new Date().toISOString();
@@ -378,8 +284,6 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
         filterType,
         sortKey,
         sortOrder,
-        null,
-        null,
         filterCaughtAt
       );
 
@@ -405,8 +309,6 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
         filterType,
         sortKey,
         sortOrder,
-        null,
-        null,
         filterCaughtAt
       );
 
@@ -432,8 +334,6 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
         filterType,
         sortKey,
         sortOrder,
-        null,
-        null,
         filterCaughtAt
       );
 
@@ -607,10 +507,8 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
         sortOrder
       );
 
-      // Original array should not be sorted
       expect(pokemonList.value[0]).toBe(originalFirst);
 
-      // Filtered array should be sorted
       expect(filteredAndSortedPokemon.value[0].name).toBe('bulbasaur');
     });
   });
@@ -705,7 +603,6 @@ describe('usePokemonFilter.js - Pokemon Filter Composable', () => {
         sortOrder
       );
 
-      // Should return unsorted list
       expect(filteredAndSortedPokemon.value).toHaveLength(4);
     });
   });

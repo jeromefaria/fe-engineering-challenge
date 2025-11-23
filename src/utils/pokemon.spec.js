@@ -1,8 +1,3 @@
-/**
- * 🧪 Tests for Pokémon Utility Functions
- * Tests Pokémon-related helper functions
- */
-
 import { describe, it, expect } from 'vitest';
 import { formatStatLabel } from './pokemon';
 

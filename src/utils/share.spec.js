@@ -1,12 +1,6 @@
-/**
- * 🧪 Share Utility Tests
- * Comprehensive tests for Pokemon sharing functionality
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { generatePokemonShareText, generatePokemonShareUrl, sharePokemon } from './share';
 
-// 🎮 Mock Pokemon data
 const mockPokemon = {
   id: 1,
   name: 'bulbasaur',
@@ -105,7 +99,6 @@ describe('share.js utility functions', () => {
       expect(text).toContain('📊');
     });
 
-    // 🛡️ NEW: Input validation tests
     it('throws TypeError when pokemon is null', () => {
       expect(() => generatePokemonShareText(null)).toThrow(TypeError);
       expect(() => generatePokemonShareText(null)).toThrow('Invalid pokemon object');
@@ -157,7 +150,6 @@ describe('share.js utility functions', () => {
       expect(url).toMatch(/^https?:\/\//);
     });
 
-    // 🛡️ NEW: Input validation tests
     it('throws TypeError when pokemon is null', () => {
       expect(() => generatePokemonShareUrl(null)).toThrow(TypeError);
       expect(() => generatePokemonShareUrl(null)).toThrow('Invalid pokemon object');
@@ -175,14 +167,12 @@ describe('share.js utility functions', () => {
 
   describe('sharePokemon', () => {
     beforeEach(() => {
-      // 🎭 Mock navigator.share
       global.navigator.share = undefined;
       global.navigator.clipboard = undefined;
     });
 
     afterEach(() => vi.restoreAllMocks());
 
-    // 📱 Native Share API Tests
     describe('Native Share API', () => {
       it('uses native share when available', async () => {
         const mockShare = vi.fn().mockResolvedValue(undefined);
@@ -238,7 +228,6 @@ describe('share.js utility functions', () => {
       });
     });
 
-    // 📋 Clipboard Fallback Tests
     describe('Clipboard Fallback', () => {
       it('uses clipboard when native share is not available', async () => {
         const mockWriteText = vi.fn().mockResolvedValue(undefined);
@@ -280,7 +269,6 @@ describe('share.js utility functions', () => {
       });
     });
 
-    // ❌ Error Handling Tests
     describe('Error Handling', () => {
       it('gracefully handles missing both APIs', async () => {
         global.navigator.share = undefined;
@@ -296,11 +284,9 @@ describe('share.js utility functions', () => {
         global.navigator.share = undefined;
         global.navigator.clipboard = undefined;
 
-        // Should not throw
         await expect(sharePokemon(mockPokemon)).resolves.toBeDefined();
       });
 
-      // 🛡️ NEW: Input validation tests
       it('returns error for invalid pokemon object', async () => {
         const result = await sharePokemon(null);
 
@@ -320,7 +306,6 @@ describe('share.js utility functions', () => {
       });
     });
 
-    // 🔄 Integration Tests
     describe('Integration', () => {
       it('handles complete share flow with all data', async () => {
         const mockShare = vi.fn().mockResolvedValue(undefined);

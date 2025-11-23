@@ -40,6 +40,8 @@ import { useNetworkStatus } from '@/composables/useNetworkStatus';
 import { usePokedexStore } from '@/stores/pokedex.store';
 import { useNotification } from '@/composables/useNotification';
 import { useTheme } from '@/composables/useTheme';
+import { logger } from '@/utils/logger';
+import { TIMINGS } from '@/constants/pokemon';
 
 const { isOnline } = useNetworkStatus();
 const store = usePokedexStore();
@@ -55,9 +57,6 @@ const themeLabel = computed(() => {
   return labels[theme.value] || theme.value;
 });
 
-/**
- * Process offline queue when connection is restored
- */
 const processQueue = async () => {
   try {
     const results = await store.processOfflineQueue();
@@ -68,31 +67,25 @@ const processQueue = async () => {
       showError(`Failed to sync ${results.failed} action${results.failed === 1 ? '' : 's'}`);
     }
   } catch (error) {
-    console.error('[App] Error processing offline queue:', error);
+    logger.error(error, 'App.processQueue');
     showError('Failed to sync offline changes');
   }
 };
 
-/**
- * Handle manual retry sync button
- */
 const handleRetrySync = () => {
   processQueue();
 };
 
-// Watch for connection changes and auto-sync
 watch(isOnline, (online, wasOnline) => {
   if (online && wasOnline === false) {
-    console.log('[App] Connection restored, processing offline queue');
-    // Delay slightly to ensure connection is stable
-    setTimeout(processQueue, 1000);
+    logger.info('Connection restored, processing offline queue', 'App');
+    setTimeout(processQueue, TIMINGS.NETWORK_SYNC_DELAY);
   }
 });
 
-// Process queue on mount if online (in case of refresh with pending items)
 onMounted(() => {
   if (isOnline.value) {
-    setTimeout(processQueue, 2000);
+    setTimeout(processQueue, TIMINGS.APP_QUEUE_INITIAL_DELAY);
   }
 });
 </script>
@@ -193,7 +186,6 @@ onMounted(() => {
   width: 100%;
 }
 
-/* Mobile Responsiveness */
 @media (max-width: 640px) {
   .app-header {
     padding: 0.875rem 1rem;
@@ -225,7 +217,6 @@ onMounted(() => {
   }
 }
 
-/* Small mobile adjustments */
 @media (max-width: 380px) {
   .nav {
     gap: 1rem;
@@ -245,7 +236,6 @@ onMounted(() => {
   }
 }
 
-/* Tablet and up - theme toggle on the right */
 @media (min-width: 641px) {
   .header-content {
     flex-direction: row;

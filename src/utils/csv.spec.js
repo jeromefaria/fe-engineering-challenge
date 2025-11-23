@@ -1,8 +1,3 @@
-/**
- * 🧪 CSV Export Utility Tests
- * Tests for Pokédex CSV export functionality
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { exportCaughtPokemonToCSV } from './csv';
 
@@ -14,7 +9,6 @@ describe('csv.js - CSV Export Utility', () => {
   let createObjectURLSpy;
 
   beforeEach(() => {
-    // Mock DOM methods
     clickSpy = vi.fn();
     const mockLink = {
       setAttribute: vi.fn(),
@@ -26,10 +20,8 @@ describe('csv.js - CSV Export Utility', () => {
     appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => {});
     removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => {});
 
-    // Mock URL.createObjectURL
     createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
 
-    // Mock Date.now for consistent filename
     vi.spyOn(Date, 'now').mockReturnValue(1234567890);
   });
 
@@ -74,7 +66,6 @@ describe('csv.js - CSV Export Utility', () => {
 
       exportCaughtPokemonToCSV(caughtPokemon);
 
-      // Get the Blob that was created
       const blobCall = createObjectURLSpy.mock.calls[0];
       const blob = blobCall[0];
 
@@ -193,7 +184,6 @@ describe('csv.js - CSV Export Utility', () => {
 
       const blob = createObjectURLSpy.mock.calls[0][0];
 
-      // Read blob content to verify escaping
       expect(blob).toBeInstanceOf(Blob);
     });
 

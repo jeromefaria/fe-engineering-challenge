@@ -117,13 +117,12 @@ describe('PokemonTable', () => {
       const rows = wrapper.findAll('tbody tr');
       const firstRowCells = rows[0].findAll('.stat-cell');
 
-      // height, weight, hp, attack, defense, sp.atk, sp.def, speed
-      expect(firstRowCells[2].text()).toBe('45'); // HP
-      expect(firstRowCells[3].text()).toBe('49'); // Attack
-      expect(firstRowCells[4].text()).toBe('49'); // Defense
-      expect(firstRowCells[5].text()).toBe('65'); // Sp. Atk
-      expect(firstRowCells[6].text()).toBe('65'); // Sp. Def
-      expect(firstRowCells[7].text()).toBe('45'); // Speed
+      expect(firstRowCells[2].text()).toBe('45');
+      expect(firstRowCells[3].text()).toBe('49');
+      expect(firstRowCells[4].text()).toBe('49');
+      expect(firstRowCells[5].text()).toBe('65');
+      expect(firstRowCells[6].text()).toBe('65');
+      expect(firstRowCells[7].text()).toBe('45');
     });
 
     it('renders placeholder image when sprite is missing', () => {
@@ -403,7 +402,6 @@ describe('PokemonTable', () => {
       const wrapper = mount(PokemonTable, options);
       const statCells = wrapper.findAll('.stat-cell');
 
-      // Skip height and weight (first two), check HP
       expect(statCells[2].text()).toBe('-');
     });
 
@@ -444,7 +442,7 @@ describe('PokemonTable', () => {
       const wrapper = mount(PokemonTable, options);
       const typeCell = wrapper.find('.types-cell');
 
-      expect(typeCell.text()).toBe('');
+      expect(typeCell.text()).toBe('Unknown');
     });
 
     it('has correct ARIA labels for accessibility', () => {

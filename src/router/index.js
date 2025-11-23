@@ -1,6 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import AllPokemon from '@/views/AllPokemon.vue';
-import MyPokedex from '@/views/MyPokedex.vue';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -8,19 +6,20 @@ const router = createRouter({
     {
       path: '/',
       name: 'all-pokemon',
-      component: AllPokemon,
+      // Lazy load route components for better code splitting
+      component: () => import('@/views/AllPokemon.vue'),
       meta: { title: 'All Pokémon' }
     },
     {
       path: '/my-pokedex',
       name: 'my-pokedex',
-      component: MyPokedex,
+      // Lazy load route components for better code splitting
+      component: () => import('@/views/MyPokedex.vue'),
       meta: { title: 'My Pokédex' }
     }
   ]
 });
 
-// Update page title
 router.beforeEach((to, from, next) => {
   document.title = to.meta.title || 'Pokédex Tracker';
   next();

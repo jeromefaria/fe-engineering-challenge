@@ -17,12 +17,12 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useDateFormat } from '@/composables/useDateFormat';
 
-const props = defineProps({
-  pokemon: { type: Object, required: true }
-});
+const props = defineProps({ pokemon: { type: Object, required: true } });
 
-// Precompute all stats once instead of running find() multiple times in template
+const { formatDate } = useDateFormat();
+
 const statsMap = computed(() => {
   const map = {
     hp: '-',
@@ -33,22 +33,9 @@ const statsMap = computed(() => {
     speed: '-'
   };
 
-  if (props.pokemon.stats) {
-    props.pokemon.stats.forEach(stat => (map[stat.stat.name] = stat.base_stat));
-  }
-
+  props.pokemon.stats?.forEach(({ stat, base_stat }) => (map[stat.name] = base_stat));
   return map;
 });
-
-const formatDate = dateString => {
-  if (!dateString) return '';
-
-  return new Date(dateString).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  });
-};
 </script>
 
 <style scoped>

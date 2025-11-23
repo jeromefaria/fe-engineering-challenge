@@ -1,5 +1,5 @@
 /**
- * 📤 Share utility for Pokémon
+ * Share utility for Pokémon
  * Uses Web Share API with clipboard fallback
  *
  * @module utils/share
@@ -8,8 +8,7 @@
 import { SHARE_MESSAGES, SHARE_ERROR_TYPES } from '@/constants/pokemon';
 
 /**
- * 🎮 Generate shareable text for a Pokémon
- * Creates a formatted text representation including stats and caught status
+ * Generate shareable text for a Pokémon
  *
  * @param {Object} pokemon - The Pokémon object
  * @param {string} pokemon.name - Pokémon name
@@ -20,19 +19,10 @@ import { SHARE_MESSAGES, SHARE_ERROR_TYPES } from '@/constants/pokemon';
  * @param {boolean} [isCaught=false] - Whether the Pokémon is caught
  * @returns {string} Formatted share text
  * @throws {TypeError} If pokemon object is invalid
- *
- * @example
- * const text = generatePokemonShareText(bulbasaur, true);
- * // Returns: "🎮 Pokémon: BULBASAUR\n✅ Caught!\n📊 Details:..."
  */
 export const generatePokemonShareText = (pokemon, isCaught = false) => {
-  if (!pokemon || typeof pokemon !== 'object') {
-    throw new TypeError('Invalid pokemon object');
-  }
-
-  if (!pokemon.name) {
-    throw new TypeError('Pokemon must have a name');
-  }
+  if (!pokemon || typeof pokemon !== 'object') throw new TypeError('Invalid pokemon object');
+  if (!pokemon.name) throw new TypeError('Pokemon must have a name');
 
   const caughtStatus = isCaught ? '✅ Caught!' : '🔍 Not caught yet';
   const types = pokemon.types?.map(t => t.type.name).join(', ') || 'Unknown';
@@ -55,33 +45,23 @@ Shared from My Pokédex Tracker`;
 };
 
 /**
- * 🔗 Generate shareable URL for a Pokémon
- * Creates a deep link URL pointing to the specific Pokémon
+ * Generate shareable URL for a Pokémon
  *
  * @param {Object} pokemon - The Pokémon object
  * @param {number|string} pokemon.id - Pokémon ID
  * @param {string} pokemon.name - Pokémon name (fallback if no ID)
  * @returns {string} Shareable URL
  * @throws {TypeError} If pokemon object is invalid
- *
- * @example
- * const url = generatePokemonShareUrl(pikachu);
- * // Returns: "https://example.com/#/pokemon/25"
  */
 export const generatePokemonShareUrl = pokemon => {
-  // 🛡️ Input validation
-  if (!pokemon || typeof pokemon !== 'object') {
-    throw new TypeError('Invalid pokemon object');
-  }
+  if (!pokemon || typeof pokemon !== 'object') throw new TypeError('Invalid pokemon object');
 
   const baseUrl = window.location.origin;
   return `${baseUrl}/#/pokemon/${pokemon.id || pokemon.name}`;
 };
 
 /**
- * 📤 Share a Pokémon using Web Share API or clipboard fallback
- * 🎯 Priority: Tries native share first (mobile-friendly), falls back to clipboard
- * ⚡ Performance: Async operation with proper error handling
+ * Share a Pokémon using Web Share API or clipboard fallback
  *
  * @param {Object} pokemon - The Pokémon object
  * @param {boolean} [isCaught=false] - Whether the Pokémon is caught
@@ -89,30 +69,10 @@ export const generatePokemonShareUrl = pokemon => {
  * @returns {boolean} return.success - Whether sharing succeeded
  * @returns {string} [return.method] - Method used ('native' or 'clipboard')
  * @returns {string} [return.error] - Error message if failed
- *
- * @example
- * // ✅ Successful share
- * const result = await sharePokemon(pikachu, true);
- * // Returns: { success: true, method: 'native' }
- *
- * @example
- * // ❌ User cancelled share
- * const result = await sharePokemon(bulbasaur);
- * // Returns: { success: false, error: 'Share cancelled' }
- *
- * @example
- * // 📋 Clipboard fallback
- * const result = await sharePokemon(charmander);
- * // Returns: { success: true, method: 'clipboard' }
  */
 export async function sharePokemon(pokemon, isCaught = false) {
-  // 🛡️ Input validation
-  if (!pokemon || typeof pokemon !== 'object') {
-    return {
-      success: false,
-      error: 'Invalid pokemon object'
-    };
-  }
+  if (!pokemon || typeof pokemon !== 'object')
+    return { success: false, error: 'Invalid pokemon object' };
 
   const shareText = generatePokemonShareText(pokemon, isCaught);
   const shareUrl = generatePokemonShareUrl(pokemon);
@@ -121,22 +81,20 @@ export async function sharePokemon(pokemon, isCaught = false) {
   if (navigator.share) {
     try {
       await navigator.share(shareData);
-
       return { success: true, method: 'native' };
     } catch (error) {
-      if (error.name === SHARE_ERROR_TYPES.ABORT) {
+      if (error.name === SHARE_ERROR_TYPES.ABORT)
         return { success: false, error: SHARE_MESSAGES.ERROR_CANCELLED };
-      }
     }
   }
 
   try {
     const fullText = `${shareText}\n\n${shareUrl}`;
-
     await navigator.clipboard.writeText(fullText);
-
     return { success: true, method: 'clipboard' };
   } catch {
+    // Intentionally ignoring clipboard API errors as they're handled by returning error message
+    // This can fail due to permissions, browser compatibility, or secure context requirements
     return { success: false, error: SHARE_MESSAGES.ERROR_CLIPBOARD };
   }
 }
