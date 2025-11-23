@@ -44,6 +44,9 @@ const SORT_FUNCTIONS = {
  * @param {Ref<string>} filterType - Type to filter by
  * @param {Ref<string>} sortKey - Property to sort by (name, height, weight, type, caughtAt)
  * @param {Ref<string>} sortOrder - Sort order ('asc' or 'desc')
+ * @param {Ref<number>} minHeight - Minimum height filter (optional)
+ * @param {Ref<number>} maxHeight - Maximum height filter (optional)
+ * @param {Ref<string>} filterCaughtAt - Caught date filter preset (optional)
  * @returns {Object} Filtered and sorted list
  * @returns {ComputedRef<Array>} return.filteredAndSortedPokemon - The filtered and sorted Pokémon list
  *
@@ -53,6 +56,8 @@ const SORT_FUNCTIONS = {
  * const filterType = ref('')
  * const sortKey = ref('name')
  * const sortOrder = ref('asc')
+ * const minHeight = ref(null)
+ * const maxHeight = ref(null)
  * const allPokemon = computed(() => store.allPokemon)
  *
  * const { filteredAndSortedPokemon } = usePokemonFilter(
@@ -60,10 +65,21 @@ const SORT_FUNCTIONS = {
  *   searchTerm,
  *   filterType,
  *   sortKey,
- *   sortOrder
+ *   sortOrder,
+ *   minHeight,
+ *   maxHeight
  * )
  */
-export const usePokemonFilter = (pokemonList, searchTerm, filterType, sortKey, sortOrder) => {
+export const usePokemonFilter = (
+  pokemonList,
+  searchTerm,
+  filterType,
+  sortKey,
+  sortOrder,
+  minHeight = null,
+  maxHeight = null,
+  filterCaughtAt = null
+) => {
   const filteredAndSortedPokemon = computed(() => {
     let list = pokemonList.value || [];
 
@@ -83,6 +99,41 @@ export const usePokemonFilter = (pokemonList, searchTerm, filterType, sortKey, s
           Array.isArray(pokemon.types) &&
           pokemon.types.some(typeObj => typeObj?.type?.name === filterType.value)
       );
+    }
+
+    // Filter by height range
+    if (minHeight?.value !== null && minHeight?.value !== undefined && minHeight?.value !== '') {
+      list = list.filter(pokemon => pokemon.height >= Number(minHeight.value));
+    }
+    if (maxHeight?.value !== null && maxHeight?.value !== undefined && maxHeight?.value !== '') {
+      list = list.filter(pokemon => pokemon.height <= Number(maxHeight.value));
+    }
+
+    // Filter by caught date
+    if (filterCaughtAt?.value) {
+      const now = new Date();
+      const filterDate = new Date();
+
+      switch (filterCaughtAt.value) {
+        case 'today':
+          filterDate.setHours(0, 0, 0, 0);
+          list = list.filter(
+            pokemon => pokemon.caughtAt && new Date(pokemon.caughtAt) >= filterDate
+          );
+          break;
+        case 'week':
+          filterDate.setDate(now.getDate() - 7);
+          list = list.filter(
+            pokemon => pokemon.caughtAt && new Date(pokemon.caughtAt) >= filterDate
+          );
+          break;
+        case 'month':
+          filterDate.setMonth(now.getMonth() - 1);
+          list = list.filter(
+            pokemon => pokemon.caughtAt && new Date(pokemon.caughtAt) >= filterDate
+          );
+          break;
+      }
     }
 
     // Sort by selected key and order

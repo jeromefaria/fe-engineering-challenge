@@ -10,6 +10,15 @@ vi.mock('@/utils/csv', () => ({
   exportCaughtPokemonToCSV: vi.fn()
 }));
 
+const mockShowInfo = vi.fn();
+vi.mock('@/composables/useNotification', () => ({
+  useNotification: () => ({
+    showInfo: mockShowInfo,
+    showError: vi.fn(),
+    showSuccess: vi.fn()
+  })
+}));
+
 function setupLocalStorageMock() {
   const store = {};
 
@@ -253,8 +262,9 @@ describe('MyPokedex.vue', () => {
 
     const selects = wrapper.findAll('select');
 
-    await selects[1].setValue('height');
-    await selects[2].setValue('desc');
+    // Updated indices: [0]=filter-type, [1]=filter-caught-at, [2]=sort-key, [3]=sort-order
+    await selects[2].setValue('height');
+    await selects[3].setValue('desc');
     await wrapper.vm.$nextTick();
 
     const cards = wrapper.findAll('.pokemon-card');
@@ -283,8 +293,9 @@ describe('MyPokedex.vue', () => {
 
     const selects = wrapper.findAll('select');
 
-    await selects[1].setValue('caughtAt');
-    await selects[2].setValue('asc');
+    // Updated indices: [0]=filter-type, [1]=filter-caught-at, [2]=sort-key, [3]=sort-order
+    await selects[2].setValue('caughtAt');
+    await selects[3].setValue('asc');
     await wrapper.vm.$nextTick();
 
     const cards = wrapper.findAll('.pokemon-card');
@@ -318,6 +329,7 @@ describe('MyPokedex.vue', () => {
     await cardButtons[0].trigger('click');
 
     expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
+    expect(mockShowInfo).toHaveBeenCalledWith('bulbasaur released');
 
     await wrapper.vm.$nextTick();
 
@@ -360,6 +372,7 @@ describe('MyPokedex.vue', () => {
 
     expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
     expect(store.uncatchPokemon).toHaveBeenCalledWith('ivysaur');
+    expect(mockShowInfo).toHaveBeenCalledWith('2 Pokémon released');
     expect(localStorage.setItem).toHaveBeenCalledWith('mypokedex-caught', JSON.stringify({}));
   });
 
@@ -581,6 +594,7 @@ describe('MyPokedex.vue', () => {
       await wrapper.vm.$nextTick();
 
       expect(store.uncatchPokemon).toHaveBeenCalledWith('bulbasaur');
+      expect(mockShowInfo).toHaveBeenCalledWith('bulbasaur released');
     });
 
     it('handles update-notes event from table view', async () => {

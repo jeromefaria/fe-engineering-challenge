@@ -16,6 +16,8 @@ const rtt = ref(null);
 
 // Track listeners to avoid duplicates
 let listenersAttached = false;
+let attachedWindow = null;
+let attachedConnection = null;
 
 /**
  * 📡 Network Status Hook
@@ -53,6 +55,12 @@ export const useNetworkStatus = () => {
       effectiveType.value = connection.effectiveType || 'unknown';
       downlink.value = connection.downlink || null;
       rtt.value = connection.rtt || null;
+    } else {
+      // Reset to defaults when Network Information API is not available
+      connectionType.value = 'unknown';
+      effectiveType.value = 'unknown';
+      downlink.value = null;
+      rtt.value = null;
     }
   };
 
@@ -114,40 +122,55 @@ export const useNetworkStatus = () => {
    * Attach event listeners
    */
   const attachListeners = () => {
-    if (listenersAttached) return;
+    // Always sync with current navigator.onLine status
+    isOnline.value = navigator.onLine;
+    updateConnectionInfo();
 
+    // Get current connection object
+    const connection =
+      navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+    // Check if we need to re-attach listeners (window or connection changed, or first time)
+    const needsReattach =
+      !listenersAttached || attachedWindow !== window || attachedConnection !== connection;
+
+    if (!needsReattach) return;
+
+    // Detach old listeners if they exist
+    if (listenersAttached) {
+      detachListeners();
+    }
+
+    // Attach new listeners
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
     // Network Information API (not available in all browsers)
-    const connection =
-      navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-
     if (connection) {
       connection.addEventListener('change', handleConnectionChange);
     }
 
     listenersAttached = true;
-    updateConnectionInfo();
+    attachedWindow = window;
+    attachedConnection = connection;
   };
 
   /**
    * Detach event listeners
    */
   const detachListeners = () => {
-    if (!listenersAttached) return;
+    if (attachedWindow) {
+      attachedWindow.removeEventListener('online', handleOnline);
+      attachedWindow.removeEventListener('offline', handleOffline);
+    }
 
-    window.removeEventListener('online', handleOnline);
-    window.removeEventListener('offline', handleOffline);
-
-    const connection =
-      navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-
-    if (connection) {
-      connection.removeEventListener('change', handleConnectionChange);
+    if (attachedConnection) {
+      attachedConnection.removeEventListener('change', handleConnectionChange);
     }
 
     listenersAttached = false;
+    attachedWindow = null;
+    attachedConnection = null;
   };
 
   // Lifecycle hooks

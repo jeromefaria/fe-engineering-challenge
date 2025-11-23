@@ -1,6 +1,8 @@
 <template>
   <section>
     <h1 class="sr-only">All Pokemon</h1>
+    <!-- 📊 Progress Overview -->
+    <ProgressOverview :caughtCount="store.caughtCount" :totalCount="allPokemon.length" />
     <ToolBar
       v-model="searchTerm"
       searchPlaceholder="Filter by name…"
@@ -13,6 +15,26 @@
         <option value="">All types</option>
         <option v-for="t in allTypes" :key="t" :value="t">{{ t }}</option>
       </select>
+      <label for="min-height" class="sr-only">Minimum height</label>
+      <input
+        id="min-height"
+        v-model.number="minHeight"
+        type="number"
+        class="toolbar-input height-input"
+        placeholder="Min height"
+        min="0"
+        data-test="min-height"
+      />
+      <label for="max-height" class="sr-only">Maximum height</label>
+      <input
+        id="max-height"
+        v-model.number="maxHeight"
+        type="number"
+        class="toolbar-input height-input"
+        placeholder="Max height"
+        min="0"
+        data-test="max-height"
+      />
       <label for="sort-key" class="sr-only">Sort by</label>
       <select id="sort-key" v-model="sortKey" class="toolbar-select" data-test="sort-key">
         <option value="name">Name</option>
@@ -58,16 +80,16 @@
           :key="pokemon.id"
           :pokemon="pokemon"
           :isCaught="!!caughtPokemon[pokemon.name]"
-          @catch="store.catchPokemon"
-          @release="store.uncatchPokemon"
+          @catch="handleCatch"
+          @release="handleRelease"
         />
       </div>
       <PokemonTable
         v-else
         :pokemonList="filteredAndSortedPokemon"
         :caughtPokemonMap="caughtPokemon"
-        @catch="store.catchPokemon"
-        @release="store.uncatchPokemon"
+        @catch="handleCatch"
+        @release="handleRelease"
         data-test="pokemon-table"
       />
     </template>
@@ -79,6 +101,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import ToolBar from '@/components/ToolBar.vue';
 import PokemonCard from '@/components/PokemonCard.vue';
 import PokemonTable from '@/components/PokemonTable.vue';
+import ProgressOverview from '@/components/ProgressOverview.vue';
 import { usePokedexStore } from '@/stores/pokedex.store';
 import { usePokemonFilter } from '@/composables/usePokemonFilter';
 import { useNotification } from '@/composables/useNotification';
@@ -89,6 +112,8 @@ const { showError, showSuccess, showInfo } = useNotification();
 const error = ref('');
 const searchTerm = ref('');
 const filterType = ref('');
+const minHeight = ref(null);
+const maxHeight = ref(null);
 const sortKey = ref('name');
 const sortOrder = ref('asc');
 const viewMode = computed(() => store.viewMode);
@@ -105,7 +130,9 @@ const { filteredAndSortedPokemon } = usePokemonFilter(
   searchTerm,
   filterType,
   sortKey,
-  sortOrder
+  sortOrder,
+  minHeight,
+  maxHeight
 );
 
 // Watch for store errors and show notifications
@@ -122,11 +149,16 @@ watch(
   }
 );
 
-// Show success when catching Pokemon
-const originalCatchPokemon = store.catchPokemon;
-store.catchPokemon = async pokemon => {
-  await originalCatchPokemon.call(store, pokemon);
+// Handle catching Pokemon with notification
+const handleCatch = async pokemon => {
+  await store.catchPokemon(pokemon);
   showSuccess(`${pokemon.name} caught successfully!`);
+};
+
+// Wrap release to extract pokemon name and show notification
+const handleRelease = pokemon => {
+  store.uncatchPokemon(pokemon.name);
+  showInfo(`${pokemon.name} released`);
 };
 
 // Retry fetching data

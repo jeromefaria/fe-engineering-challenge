@@ -62,7 +62,7 @@ const getIcon = type => {
   z-index: 9999;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--spacing-sm);
   max-width: 400px;
   pointer-events: none;
 }
@@ -71,20 +71,28 @@ const getIcon = type => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  background: white;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  background: var(--gradient-card);
+  border: 1px solid var(--color-border);
   border-left: 4px solid;
   pointer-events: auto;
   min-width: 300px;
-  animation: slideIn 0.3s ease-out;
+  backdrop-filter: blur(10px);
+  animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all var(--transition-normal);
+}
+
+.notification:hover {
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-2px);
 }
 
 .notification-content {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--spacing-sm);
   flex: 1;
 }
 
@@ -94,10 +102,11 @@ const getIcon = type => {
 }
 
 .notification-message {
-  font-size: 14px;
-  line-height: 1.4;
-  color: #333;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text);
   flex: 1;
+  font-weight: 500;
 }
 
 .notification-close {
@@ -106,21 +115,22 @@ const getIcon = type => {
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
-  color: #333;
-  padding: 8px;
-  margin-left: 12px;
+  color: var(--color-text-secondary);
+  padding: var(--spacing-sm);
+  margin-left: var(--spacing-md);
   flex-shrink: 0;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: all var(--transition-fast);
 }
 
 .notification-close:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--color-border-light);
+  color: var(--color-text);
 }
 
 .notification-close:focus-visible {
@@ -130,29 +140,45 @@ const getIcon = type => {
 
 /* Notification types */
 .notification-error {
-  border-left-color: #ef4444;
-  background: #fef2f2;
+  border-left-color: var(--color-primary);
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    var(--color-surface-elevated) 100%
+  );
 }
 
 .notification-success {
-  border-left-color: #10b981;
-  background: #f0fdf4;
+  border-left-color: var(--color-success);
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    var(--color-surface-elevated) 100%
+  );
 }
 
 .notification-warning {
-  border-left-color: #f59e0b;
-  background: #fffbeb;
+  border-left-color: var(--pokemon-yellow);
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    var(--color-surface-elevated) 100%
+  );
 }
 
 .notification-info {
-  border-left-color: #3b82f6;
-  background: #eff6ff;
+  border-left-color: var(--color-info);
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    var(--color-surface-elevated) 100%
+  );
 }
 
 /* Animations */
 .notification-enter-active,
 .notification-leave-active {
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 }
 
 .notification-enter-from {
@@ -166,7 +192,7 @@ const getIcon = type => {
 }
 
 .notification-move {
-  transition: transform 0.3s ease;
+  transition: transform var(--transition-normal);
 }
 
 @keyframes slideIn {

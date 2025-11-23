@@ -1,6 +1,8 @@
 <template>
   <section>
     <h1 class="sr-only">My Pokedex</h1>
+    <!-- 📊 Progress Overview -->
+    <ProgressOverview :caughtCount="store.caughtCount" :totalCount="store.allPokemon.length" />
     <!-- 🔧 Toolbar: filter by name, type; sort by field/order; bulk release -->
     <ToolBar
       v-model="filterTerm"
@@ -18,6 +20,38 @@
       >
         <option value="">All types</option>
         <option v-for="t in allTypes" :value="t" :key="t">{{ t }}</option>
+      </select>
+      <label for="my-min-height" class="sr-only">Minimum height</label>
+      <input
+        id="my-min-height"
+        v-model.number="minHeight"
+        type="number"
+        class="toolbar-input height-input"
+        placeholder="Min height"
+        min="0"
+        data-test="min-height"
+      />
+      <label for="my-max-height" class="sr-only">Maximum height</label>
+      <input
+        id="my-max-height"
+        v-model.number="maxHeight"
+        type="number"
+        class="toolbar-input height-input"
+        placeholder="Max height"
+        min="0"
+        data-test="max-height"
+      />
+      <label for="my-filter-caught" class="sr-only">Filter by caught date</label>
+      <select
+        id="my-filter-caught"
+        v-model="filterCaughtAt"
+        class="toolbar-select"
+        data-test="filter-caught-at"
+      >
+        <option value="">All dates</option>
+        <option value="today">Today</option>
+        <option value="week">Last 7 days</option>
+        <option value="month">Last 30 days</option>
       </select>
       <label for="my-sort-key" class="sr-only">Sort by</label>
       <select id="my-sort-key" v-model="sortKey" class="toolbar-select" data-test="sort-key">
@@ -154,10 +188,12 @@ import { usePokedexStore } from '@/stores/pokedex.store';
 import ToolBar from '@/components/ToolBar.vue';
 import PokemonTable from '@/components/PokemonTable.vue';
 import ShareIcon from '@/components/icons/ShareIcon.vue';
+import ProgressOverview from '@/components/ProgressOverview.vue';
 import placeholderImage from '@/assets/placeholder.png';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { usePokemonFilter } from '@/composables/usePokemonFilter';
 import { useSharePokemon } from '@/composables/useSharePokemon';
+import { useNotification } from '@/composables/useNotification';
 import { fetchAllTypes } from '@/api/pokemon.api';
 import { formatStatLabel } from '@/utils/pokemon';
 import { exportCaughtPokemonToCSV } from '@/utils/csv';
@@ -165,6 +201,9 @@ import { exportCaughtPokemonToCSV } from '@/utils/csv';
 const store = usePokedexStore();
 const filterTerm = ref('');
 const filterType = ref('');
+const minHeight = ref(null);
+const maxHeight = ref(null);
+const filterCaughtAt = ref('');
 const sortKey = ref('name');
 const sortOrder = ref('asc');
 const selectedPokemonNames = ref([]);
@@ -175,6 +214,7 @@ const viewMode = computed(() => store.viewMode);
 
 const { formatDate } = useDateFormat();
 const { shareMessage, shareMessageClass, handleShare: shareAction } = useSharePokemon();
+const { showInfo } = useNotification();
 
 // Map share messages per pokemon for grid view
 const shareMessages = reactive({});
@@ -223,13 +263,18 @@ const updateNotes = (name, newNotes) => {
   store.updateNotes(name, newNotes);
 };
 
-const releasePokemon = name => store.uncatchPokemon(name);
+const releasePokemon = name => {
+  store.uncatchPokemon(name);
+  showInfo(`${name} released`);
+};
 
 const exportCSV = () => exportCaughtPokemonToCSV(store.caughtPokemonList);
 
 const bulkRelease = () => {
+  const count = selectedPokemonNames.value.length;
   selectedPokemonNames.value.forEach(name => store.uncatchPokemon(name));
   selectedPokemonNames.value = [];
+  showInfo(`${count} Pokémon released`);
 };
 
 const handleShare = async pokemon => {
@@ -257,7 +302,10 @@ const { filteredAndSortedPokemon } = usePokemonFilter(
   filterTerm,
   filterType,
   sortKey,
-  sortOrder
+  sortOrder,
+  minHeight,
+  maxHeight,
+  filterCaughtAt
 );
 </script>
 

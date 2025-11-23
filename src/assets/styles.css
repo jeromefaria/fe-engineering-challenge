@@ -83,7 +83,7 @@
 
 /* ===== Dark Mode ===== */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     /* Primary Palette - Adjusted for dark mode */
     --color-primary: #ff3d3d;
     --color-primary-hover: #ff5c5c;
@@ -129,40 +129,124 @@
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
     --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.7);
   }
+}
 
-  /* Dark mode specific overrides */
-  .pokemon-image,
-  .pokemon-sprite {
+/* Manual Dark Mode Override */
+[data-theme='dark'] {
+  /* Primary Palette - Adjusted for dark mode */
+  --color-primary: #ff3d3d;
+  --color-primary-hover: #ff5c5c;
+  --color-secondary: #6b7c93;
+  --color-accent: #ffcb05;
+  --color-success: #5fd68a;
+  --color-info: #5a6fd8;
+
+  /* Backgrounds & Surfaces */
+  --color-background: #0f1419;
+  --color-background-alt: #1a1f2e;
+  --color-surface: #1a1f2e;
+  --color-surface-elevated: #252b3b;
+  --gradient-background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+  --gradient-card: linear-gradient(135deg, #1a1f2e 0%, #232938 100%);
+
+  /* Borders */
+  --color-border: rgba(139, 148, 195, 0.15);
+  --color-border-light: rgba(139, 148, 195, 0.08);
+  --color-border-focus: var(--pokemon-blue-light);
+
+  /* Text */
+  --color-text: #e8ecef;
+  --color-text-secondary: #a0a7b8;
+  --color-text-muted: #6b7280;
+  --color-text-inverse: #0f1419;
+
+  /* Semantic Colors */
+  --color-label-primary: #4fb8d8;
+  --color-label-stat: #9f7aea;
+
+  /* Component Specific */
+  --input-background: #252b3b;
+  --input-border: rgba(139, 148, 195, 0.2);
+  --table-header-bg: #252b3b;
+  --table-row-hover: rgba(139, 148, 195, 0.06);
+  --image-bg: linear-gradient(135deg, #252b3b 0%, #2d3548 100%);
+
+  /* Shadows - Deeper for dark mode */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Dark mode specific overrides for both auto and manual */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pokemon-image,
+  :root:not([data-theme='light']) .pokemon-sprite {
     background: var(--image-bg) !important;
   }
 
-  .notes-textarea,
-  .notes-input {
+  :root:not([data-theme='light']) .notes-textarea,
+  :root:not([data-theme='light']) .notes-input {
     background: var(--input-background) !important;
     border-color: var(--input-border) !important;
     color: var(--color-text) !important;
   }
 
-  .share-message.success {
+  :root:not([data-theme='light']) .share-message.success {
     background-color: rgba(95, 214, 138, 0.15) !important;
     color: #5fd68a !important;
     border-color: rgba(95, 214, 138, 0.3) !important;
   }
 
-  .share-message.error {
+  :root:not([data-theme='light']) .share-message.error {
     background-color: rgba(255, 61, 61, 0.15) !important;
     color: #ff6b6b !important;
     border-color: rgba(255, 61, 61, 0.3) !important;
   }
 
-  .spinner {
+  :root:not([data-theme='light']) .spinner {
     border-color: var(--color-border) !important;
     border-top-color: var(--pokemon-blue-light) !important;
   }
 
-  .empty {
+  :root:not([data-theme='light']) .empty {
     color: var(--color-text-secondary) !important;
   }
+}
+
+/* Manual dark mode specific overrides */
+[data-theme='dark'] .pokemon-image,
+[data-theme='dark'] .pokemon-sprite {
+  background: var(--image-bg) !important;
+}
+
+[data-theme='dark'] .notes-textarea,
+[data-theme='dark'] .notes-input {
+  background: var(--input-background) !important;
+  border-color: var(--input-border) !important;
+  color: var(--color-text) !important;
+}
+
+[data-theme='dark'] .share-message.success {
+  background-color: rgba(95, 214, 138, 0.15) !important;
+  color: #5fd68a !important;
+  border-color: rgba(95, 214, 138, 0.3) !important;
+}
+
+[data-theme='dark'] .share-message.error {
+  background-color: rgba(255, 61, 61, 0.15) !important;
+  color: #ff6b6b !important;
+  border-color: rgba(255, 61, 61, 0.3) !important;
+}
+
+[data-theme='dark'] .spinner {
+  border-color: var(--color-border) !important;
+  border-top-color: var(--pokemon-blue-light) !important;
+}
+
+[data-theme='dark'] .empty {
+  color: var(--color-text-secondary) !important;
 }
 
 /* ===== Reset and Base ===== */
@@ -215,23 +299,47 @@ body {
 /* Skip Link - Appears on focus for keyboard navigation */
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 0;
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
-  padding: var(--spacing-md) var(--spacing-lg);
+  top: -100px;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid rgba(59, 76, 202, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.9375rem;
   text-decoration: none;
   z-index: 100;
-  border-radius: 0 0 var(--radius-md) 0;
-  font-weight: 600;
   box-shadow: var(--shadow-lg);
-  transition: top var(--transition-fast);
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
 .skip-link:focus {
-  top: 0;
+  top: 1rem;
   outline: 3px solid var(--color-border-focus);
   outline-offset: 2px;
+  transform: translateY(0);
+  box-shadow: var(--shadow-xl);
+}
+
+/* Dark mode skip link */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .skip-link {
+    background: rgba(26, 31, 46, 0.95);
+    border-color: rgba(90, 111, 216, 0.4);
+    color: var(--pokemon-blue-light);
+  }
+}
+
+[data-theme='dark'] .skip-link {
+  background: rgba(26, 31, 46, 0.95);
+  border-color: rgba(90, 111, 216, 0.4);
+  color: var(--pokemon-blue-light);
 }
 
 /* Focus Visible - Modern focus indicators for all interactive elements */
@@ -424,6 +532,11 @@ textarea:focus-visible {
 
 .search-input {
   min-width: 220px;
+}
+
+.height-input {
+  max-width: 110px;
+  min-width: 90px;
 }
 
 .toolbar-input:focus,
