@@ -1,0 +1,133 @@
+/**
+ * Buttons Component
+ * BEM structure for button styles
+ */
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// Button Block
+.button {
+  @include button-base;
+  @include button-hover-effect;
+
+  // Button Modifiers
+  &--primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--pokemon-red-dark) 100%);
+    color: white;
+    flex: 1;
+  }
+
+  &--secondary {
+    background: var(--color-secondary);
+    color: white;
+    flex: 0 1 auto;
+
+    &::before {
+      display: none;
+    }
+
+    &:hover:not(:disabled) {
+      background: #b7791f;
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+        background: var(--color-secondary);
+      }
+    }
+  }
+
+  &--share {
+    background: linear-gradient(135deg, var(--color-success) 0%, #38a169 100%);
+    color: white;
+    flex: 1;
+  }
+
+  &--small {
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: $font-weight-semibold;
+  }
+
+  &--export {
+    padding: 0.5rem 0.875rem;
+    background: linear-gradient(135deg, var(--color-success) 0%, #38a169 100%);
+    border: none;
+    color: white;
+    border-radius: $radius-md;
+    cursor: pointer;
+    font-weight: $font-weight-semibold;
+    font-size: 0.8125rem;
+    transition: all $transition-fast;
+    box-shadow: var(--shadow-xs);
+    white-space: nowrap;
+    flex-shrink: 1;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+  }
+}
+
+// Button Group
+.button-group {
+  display: flex;
+  gap: $spacing-sm;
+  width: 100%;
+  margin-top: $spacing-sm;
+
+  @include mobile-sm {
+    flex-direction: column;
+    gap: 0.625rem;
+
+    .button {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+    }
+  }
+
+  @include mobile {
+    flex-direction: column;
+
+    .button {
+      width: 100%;
+    }
+  }
+}
+
+// Legacy class names (will be migrated)
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-share {
+  @extend .button;
+}
+
+.btn-primary {
+  @extend .button--primary;
+}
+
+.btn-secondary {
+  @extend .button--secondary;
+}
+
+.btn-share {
+  @extend .button--share;
+}
+
+.btn-small {
+  @extend .button--small;
+}
+
+.export-button {
+  @extend .button--export;
+}

@@ -1,0 +1,139 @@
+/**
+ * Forms Component
+ * BEM structure for form inputs, selects, and textareas
+ */
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// Input Block
+.input {
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid var(--input-border);
+  border-radius: $radius-md;
+  font-size: 0.9375rem;
+  background: var(--input-background);
+  color: var(--color-text);
+  transition: all $transition-fast;
+  font-weight: $font-weight-medium;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px rgba(59, 76, 202, 0.1);
+    background: var(--color-surface);
+  }
+
+  // Input Modifiers
+  &--search {
+    min-width: 220px;
+
+    @include mobile-sm {
+      width: 100%;
+      font-size: 1rem;
+      padding: 0.75rem;
+      min-width: unset;
+    }
+
+    @include mobile {
+      flex: 1 1 auto;
+      min-width: 180px;
+    }
+  }
+
+  &--height {
+    max-width: 110px;
+    min-width: 90px;
+  }
+}
+
+// Select Block
+.select {
+  @extend .input;
+  cursor: pointer;
+  flex-shrink: 1;
+  min-width: 90px;
+
+  @include mobile-sm {
+    width: 100%;
+  }
+
+  @include mobile {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+}
+
+// Textarea Block
+.textarea {
+  width: 100%;
+  min-height: 70px;
+  margin-bottom: 0.75rem;
+  resize: vertical;
+  border-radius: $radius-md;
+  border: 1.5px solid var(--input-border);
+  padding: 0.625rem;
+  background: var(--input-background);
+  font-size: 0.9375rem;
+  font-family: $font-primary;
+  color: var(--color-text);
+  transition: all $transition-fast;
+  line-height: $line-height-normal;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px rgba(59, 76, 202, 0.1);
+    background: var(--color-surface);
+  }
+
+  // Textarea Modifiers
+  &--notes {
+    min-height: 45px;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+// Checkbox Block
+.checkbox {
+  margin-bottom: $spacing-sm;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pokemon-blue);
+
+  &--select {
+    @include mobile-sm {
+      width: 24px;
+      height: 24px;
+    }
+  }
+}
+
+// Legacy class names (will be migrated)
+.toolbar-input,
+.search-input {
+  @extend .input;
+}
+
+.search-input {
+  @extend .input--search;
+}
+
+.height-input {
+  @extend .input--height;
+}
+
+.toolbar-select {
+  @extend .select;
+}
+
+.notes-textarea {
+  @extend .textarea;
+}
+
+.select-checkbox {
+  @extend .checkbox;
+  @extend .checkbox--select;
+}

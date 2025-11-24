@@ -1,0 +1,43 @@
+/**
+ * Accessibility Utilities
+ * Screen reader utilities and skip links
+ */
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// Screen Reader Only - Hides content visually but keeps it accessible to screen readers
+.sr-only {
+  @include sr-only;
+}
+
+// Skip Link - Appears on focus for keyboard navigation
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid rgba(59, 76, 202, 0.3);
+  border-radius: $radius-md;
+  color: var(--color-primary);
+  font-weight: $font-weight-semibold;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  z-index: $z-index-skip-link;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  &:focus {
+    top: 1rem;
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+    transform: translateY(0);
+    box-shadow: var(--shadow-xl);
+  }
+}
